@@ -1,0 +1,15 @@
+{
+  "name": "mulligan",
+  "scripts": {
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "dev": "turbo run dev"
+  },
+  "packageManager": "pnpm@10.28.0",
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  },
+  "private": true
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+target/
+test-ledger/
+.anchor/
+.DS_Store
+NOTES/*.local.md
+.pnpm.lock
