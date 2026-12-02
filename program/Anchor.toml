@@ -1,0 +1,23 @@
+skip_local_validator = true
+
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+mulligan = "HsmZJKKrgfQ6w4xTubjBE7VXVPWBP6m6jgKicTxQywcz"
+
+[programs.devnet]
+mulligan = "HsmZJKKrgfQ6w4xTubjBE7VXVPWBP6m6jgKicTxQywcz"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+# Run as `anchor test -- --features devnet` so the .so and the tests agree on the feature set.
+test = "MULLIGAN_REQUIRE_SO=1 cargo test --features devnet"
+
+[hooks]
