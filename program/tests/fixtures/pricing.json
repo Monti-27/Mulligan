@@ -1,0 +1,625 @@
+{
+  "size": [
+    {
+      "collateral": "100000000",
+      "leverageX10": 100,
+      "expected": "1000000000"
+    },
+    {
+      "collateral": "1000001",
+      "leverageX10": 25,
+      "expected": "2500002"
+    },
+    {
+      "collateral": "3",
+      "leverageX10": 15,
+      "expected": "4"
+    },
+    {
+      "collateral": "1000000",
+      "leverageX10": 20,
+      "expected": "2000000"
+    },
+    {
+      "collateral": "500000000",
+      "leverageX10": 200,
+      "expected": "10000000000"
+    },
+    {
+      "collateral": "123456789",
+      "leverageX10": 37,
+      "expected": "456790119"
+    }
+  ],
+  "fee": [
+    {
+      "size": "1000000000",
+      "bps": 6,
+      "expected": "600000"
+    },
+    {
+      "size": "1",
+      "bps": 6,
+      "expected": "1"
+    },
+    {
+      "size": "0",
+      "bps": 6,
+      "expected": "0"
+    },
+    {
+      "size": "2500002",
+      "bps": 6,
+      "expected": "1501"
+    },
+    {
+      "size": "10000000000",
+      "bps": 6,
+      "expected": "6000000"
+    },
+    {
+      "size": "1666",
+      "bps": 6,
+      "expected": "1"
+    },
+    {
+      "size": "999999",
+      "bps": 10000,
+      "expected": "999999"
+    }
+  ],
+  "sqrtDayFraction": [
+    {
+      "seconds": 600,
+      "expected": "83333"
+    },
+    {
+      "seconds": 3600,
+      "expected": "204124"
+    },
+    {
+      "seconds": 86400,
+      "expected": "1000000"
+    },
+    {
+      "seconds": 21600,
+      "expected": "500000"
+    },
+    {
+      "seconds": 60,
+      "expected": "26352"
+    },
+    {
+      "seconds": 300,
+      "expected": "58925"
+    },
+    {
+      "seconds": 1800,
+      "expected": "144337"
+    },
+    {
+      "seconds": 7200,
+      "expected": "288675"
+    },
+    {
+      "seconds": 1,
+      "expected": "3402"
+    }
+  ],
+  "premium": [
+    {
+      "size": "1000000000",
+      "sigmaDailyBps": 331,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "1980741"
+    },
+    {
+      "size": "1000000000",
+      "sigmaDailyBps": 331,
+      "seconds": 3600,
+      "sqrtDayFraction1e6": "204124",
+      "mulliganMarkupBps": 18000,
+      "expected": "4851820"
+    },
+    {
+      "size": "10000000000",
+      "sigmaDailyBps": 331,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "19807406"
+    },
+    {
+      "size": "2000000",
+      "sigmaDailyBps": 250,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "2993"
+    },
+    {
+      "size": "1",
+      "sigmaDailyBps": 331,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "1"
+    },
+    {
+      "size": "123456789",
+      "sigmaDailyBps": 414,
+      "seconds": 3600,
+      "sqrtDayFraction1e6": "204124",
+      "mulliganMarkupBps": 18000,
+      "expected": "749191"
+    },
+    {
+      "size": "5000000000",
+      "sigmaDailyBps": 900,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 10000,
+      "expected": "14960277"
+    },
+    {
+      "size": "777777777",
+      "sigmaDailyBps": 331,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 0,
+      "expected": "0"
+    }
+  ],
+  "maxPremium": [
+    {
+      "size": "1000000000",
+      "sigmaDailyBps": 331,
+      "sigmaMaxStepBps": 2500,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "2477422"
+    },
+    {
+      "size": "1000000000",
+      "sigmaDailyBps": 331,
+      "sigmaMaxStepBps": 2500,
+      "seconds": 3600,
+      "sqrtDayFraction1e6": "204124",
+      "mulliganMarkupBps": 18000,
+      "expected": "6068440"
+    },
+    {
+      "size": "2000000",
+      "sigmaDailyBps": 250,
+      "sigmaMaxStepBps": 2500,
+      "seconds": 600,
+      "sqrtDayFraction1e6": "83333",
+      "mulliganMarkupBps": 18000,
+      "expected": "3747"
+    },
+    {
+      "size": "10000000000",
+      "sigmaDailyBps": 401,
+      "sigmaMaxStepBps": 1000,
+      "seconds": 3600,
+      "sqrtDayFraction1e6": "204124",
+      "mulliganMarkupBps": 18000,
+      "expected": "64788651"
+    }
+  ],
+  "pnl": [
+    {
+      "side": "long",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "exitE8": "16500000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "100000000",
+      "expected": "100000000"
+    },
+    {
+      "side": "long",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "exitE8": "13500000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "-100000000",
+      "expected": "-100000000"
+    },
+    {
+      "side": "short",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "exitE8": "13500000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "100000000",
+      "expected": "100000000"
+    },
+    {
+      "side": "short",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "exitE8": "16500000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "-100000000",
+      "expected": "-100000000"
+    },
+    {
+      "side": "long",
+      "size": "10",
+      "entryE8": "3",
+      "exitE8": "4",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "3",
+      "expected": "3"
+    },
+    {
+      "side": "long",
+      "size": "10",
+      "entryE8": "3",
+      "exitE8": "2",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "-4",
+      "expected": "-4"
+    },
+    {
+      "side": "short",
+      "size": "10",
+      "entryE8": "3",
+      "exitE8": "4",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "-4",
+      "expected": "-4"
+    },
+    {
+      "side": "short",
+      "size": "10",
+      "entryE8": "3",
+      "exitE8": "2",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "3",
+      "expected": "3"
+    },
+    {
+      "side": "long",
+      "size": "1000000000",
+      "entryE8": "10000000000",
+      "exitE8": "30000000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "2000000000",
+      "expected": "1000000000"
+    },
+    {
+      "side": "long",
+      "size": "1000000000",
+      "entryE8": "10000000000",
+      "exitE8": "30000000000",
+      "maxProfitBps": 5000,
+      "expectedUncapped": "2000000000",
+      "expected": "500000000"
+    },
+    {
+      "side": "short",
+      "size": "2000000000",
+      "entryE8": "14512345678",
+      "exitE8": "14398765432",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "15652913",
+      "expected": "15652913"
+    },
+    {
+      "side": "long",
+      "size": "2000000000",
+      "entryE8": "14512345678",
+      "exitE8": "14398765432",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "-15652914",
+      "expected": "-15652914"
+    },
+    {
+      "side": "long",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "exitE8": "15000000000",
+      "maxProfitBps": 10000,
+      "expectedUncapped": "0",
+      "expected": "0"
+    }
+  ],
+  "closePayout": [
+    {
+      "collateral": "100000000",
+      "pnl": "50000000",
+      "closeFee": "600000",
+      "expected": "149400000"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "-99500000",
+      "closeFee": "600000",
+      "expected": "0"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "-150000000",
+      "closeFee": "600000",
+      "expected": "0"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "0",
+      "closeFee": "600000",
+      "expected": "99400000"
+    }
+  ],
+  "mulliganPayout": [
+    {
+      "collateral": "100000000",
+      "pnl": "-40000000",
+      "mulliganCap": "100000000",
+      "closeFee": "600000",
+      "expectedRefund": "40000000",
+      "expectedPayout": "99400000"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "-250000000",
+      "mulliganCap": "100000000",
+      "closeFee": "600000",
+      "expectedRefund": "100000000",
+      "expectedPayout": "0"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "-150000000",
+      "mulliganCap": "100000000",
+      "closeFee": "600000",
+      "expectedRefund": "100000000",
+      "expectedPayout": "49400000"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "30000000",
+      "mulliganCap": "100000000",
+      "closeFee": "600000",
+      "expectedRefund": "0",
+      "expectedPayout": "129400000"
+    },
+    {
+      "collateral": "100000000",
+      "pnl": "-100000000",
+      "mulliganCap": "100000000",
+      "closeFee": "600000",
+      "expectedRefund": "100000000",
+      "expectedPayout": "99400000"
+    },
+    {
+      "collateral": "100",
+      "pnl": "-199",
+      "mulliganCap": "100",
+      "closeFee": "10",
+      "expectedRefund": "100",
+      "expectedPayout": "0"
+    },
+    {
+      "collateral": "50000000",
+      "pnl": "-1",
+      "mulliganCap": "50000000",
+      "closeFee": "300000",
+      "expectedRefund": "1",
+      "expectedPayout": "49700000"
+    }
+  ],
+  "liquidation": [
+    {
+      "side": "long",
+      "collateral": "100000000",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "markE8": "13600000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-93333334",
+      "closeFee": "600000",
+      "expected": false
+    },
+    {
+      "side": "long",
+      "collateral": "100000000",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "markE8": "13570000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-95333334",
+      "closeFee": "600000",
+      "expected": true
+    },
+    {
+      "side": "long",
+      "collateral": "100000000",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "markE8": "13590000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-94000000",
+      "closeFee": "600000",
+      "expected": false
+    },
+    {
+      "side": "short",
+      "collateral": "100000000",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "markE8": "16400000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-93333334",
+      "closeFee": "600000",
+      "expected": false
+    },
+    {
+      "side": "short",
+      "collateral": "100000000",
+      "size": "1000000000",
+      "entryE8": "15000000000",
+      "markE8": "16500000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-100000000",
+      "closeFee": "600000",
+      "expected": true
+    },
+    {
+      "side": "long",
+      "collateral": "100000000",
+      "size": "2000000000",
+      "entryE8": "15000000000",
+      "markE8": "14300000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-93333334",
+      "closeFee": "1200000",
+      "expected": true
+    },
+    {
+      "side": "long",
+      "collateral": "100000000",
+      "size": "2000000000",
+      "entryE8": "15000000000",
+      "markE8": "14260000000",
+      "closeFeeBps": 6,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "pnl": "-98666667",
+      "closeFee": "1200000",
+      "expected": true
+    }
+  ],
+  "normalizePrice": [
+    {
+      "price": "14512345678",
+      "exponent": -8,
+      "expected": "14512345678"
+    },
+    {
+      "price": "1451234567891",
+      "exponent": -10,
+      "expected": "14512345678"
+    },
+    {
+      "price": "14512345",
+      "exponent": -5,
+      "expected": "14512345000"
+    },
+    {
+      "price": "145",
+      "exponent": 0,
+      "expected": "14500000000"
+    },
+    {
+      "price": "3",
+      "exponent": 2,
+      "expected": "30000000000"
+    },
+    {
+      "price": "199",
+      "exponent": -10,
+      "expected": "1"
+    },
+    {
+      "price": "99",
+      "exponent": -10,
+      "expected": null
+    },
+    {
+      "price": "0",
+      "exponent": -8,
+      "expected": null
+    },
+    {
+      "price": "-5",
+      "exponent": -8,
+      "expected": null
+    },
+    {
+      "price": "9223372036854775807",
+      "exponent": 10,
+      "expected": null
+    }
+  ],
+  "lpDeposit": [
+    {
+      "amount": "1000000000000",
+      "supply": "0",
+      "totalAssets": "0",
+      "expected": "1000000000000"
+    },
+    {
+      "amount": "1000",
+      "supply": "2000",
+      "totalAssets": "4000",
+      "expected": "500"
+    },
+    {
+      "amount": "999",
+      "supply": "1000",
+      "totalAssets": "3000",
+      "expected": "333"
+    },
+    {
+      "amount": "5000000",
+      "supply": "1000000000000",
+      "totalAssets": "1000150000000",
+      "expected": "4999250"
+    }
+  ],
+  "lpWithdraw": [
+    {
+      "shares": "500",
+      "supply": "2000",
+      "totalAssets": "4001",
+      "reserved": "0",
+      "maxUtilizationBps": 8000,
+      "expectedAmount": "1000",
+      "allowed": true
+    },
+    {
+      "shares": "1000000000000",
+      "supply": "1000000000000",
+      "totalAssets": "1000000000000",
+      "reserved": "1",
+      "maxUtilizationBps": 8000,
+      "expectedAmount": "1000000000000",
+      "allowed": false
+    },
+    {
+      "shares": "500000000000",
+      "supply": "1000000000000",
+      "totalAssets": "1000000000000",
+      "reserved": "400000000000",
+      "maxUtilizationBps": 8000,
+      "expectedAmount": "500000000000",
+      "allowed": true
+    },
+    {
+      "shares": "500000000001",
+      "supply": "1000000000000",
+      "totalAssets": "1000000000000",
+      "reserved": "400000000000",
+      "maxUtilizationBps": 8000,
+      "expectedAmount": "500000000001",
+      "allowed": false
+    }
+  ]
+}
