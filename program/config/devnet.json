@@ -1,0 +1,35 @@
+{
+  "config": {
+    "openFeeBps": 6,
+    "closeFeeBps": 6,
+    "protocolShareBps": 2500,
+    "mulliganMarkupBps": 18000,
+    "maxPriceAgeS": 10,
+    "maxFillDelayS": 10,
+    "cancelAfterS": 30,
+    "maxConfBps": 50,
+    "faucetAmount": "1000000000",
+    "faucetCooldownS": 86400
+  },
+  "pool": {
+    "maxUtilizationBps": 8000,
+    "seedLiquidity": "1000000000000"
+  },
+  "markets": [
+    {
+      "symbol": "SOL",
+      "feedId": "0xef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d",
+      "sigmaDailyBps": 331,
+      "sigmaFloorBps": 250,
+      "sigmaMaxStepBps": 2500,
+      "maxOiBps": 2500,
+      "maxPositionUsd": "10000000000",
+      "minCollateral": "1000000",
+      "minLeverageX10": 20,
+      "maxLeverageX10": 200,
+      "maintenanceBps": 50,
+      "maxProfitBps": 10000,
+      "mulliganWindowsS": [600, 3600]
+    }
+  ]
+}
