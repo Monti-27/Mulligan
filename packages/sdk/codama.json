@@ -1,0 +1,29 @@
+{
+  "idl": "../../program/target/idl/mulligan.json",
+  "before": [
+    {
+      "from": "codama#updateDefinedTypesVisitor",
+      "args": [
+        {
+          "mulliganWindowArgs": {
+            "name": "mulliganWindowParams"
+          }
+        }
+      ]
+    }
+  ],
+  "scripts": {
+    "js": {
+      "from": "@codama/renderers-js",
+      "args": [
+        ".",
+        {
+          "generatedFolder": "src/generated",
+          "importExtension": "js",
+          "kitImportStrategy": "rootOnly",
+          "syncPackageJson": false
+        }
+      ]
+    }
+  }
+}

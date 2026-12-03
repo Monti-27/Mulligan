@@ -1,0 +1,48 @@
+{
+  "name": "@mulligan/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./math": {
+      "types": "./dist/math.d.ts",
+      "import": "./dist/math.js"
+    },
+    "./pda": {
+      "types": "./dist/pda.d.ts",
+      "import": "./dist/pda.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "codegen": "codama run js"
+  },
+  "dependencies": {
+    "@solana/kit": "^8.6.0",
+    "@solana/web3.js": "^1",
+    "@mulligan/schemas": "workspace:*",
+    "buffer": "^6.0.3",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "^1.5.6",
+    "@codama/renderers-js": "^2.9.1",
+    "@types/node": "^20.19.43",
+    "codama": "^1.11.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "sideEffects": false
+}
