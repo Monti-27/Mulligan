@@ -1,0 +1,310 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Mulligan design tokens. Near-black canvas, hairline panels, no accent colour: white acts, green and red mean up and down.
+ * Lime is the brand and the mulligan action; mint and coral are price direction only.
+ */
+@theme {
+  --color-bg: #07080a;
+  --color-chrome: #090a0d;
+  --color-surface: #0d0e12;
+  --color-surface-2: #13141a;
+  --color-surface-3: #1b1d24;
+  --color-border: rgb(255 255 255 / 0.07);
+  --color-border-strong: rgb(255 255 255 / 0.13);
+  --color-text: #f3f4f6;
+  --color-muted: #9ca0a9;
+  --color-faint: #60646d;
+  --color-up: #2fd27a;
+  --color-down: #f2545b;
+  --color-accent: #f3f4f6;
+  --color-mulligan: #f3f4f6;
+  --color-on-accent: #07080a;
+
+  --radius-panel: 20px;
+  --radius-card: 14px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+
+  --ease-calm: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --animate-flash-up: flash-up 700ms var(--ease-calm);
+  --animate-flash-down: flash-down 700ms var(--ease-calm);
+  --animate-ring-pulse: ring-pulse 1s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-ripple: ripple 900ms var(--ease-calm) forwards;
+  --animate-live-dot: live-dot 2s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-shiny-text: shiny-text 8s infinite;
+  --animate-hero-scroll: hero-scroll 75s linear infinite;
+  --animate-skeleton: skeleton 1.5s ease-in-out infinite;
+  --animate-fade-in: fade-in 0.35s var(--ease-calm) both;
+
+  @keyframes flash-up {
+    0% { color: var(--color-up); }
+    100% { color: var(--color-text); }
+  }
+  @keyframes flash-down {
+    0% { color: var(--color-down); }
+    100% { color: var(--color-text); }
+  }
+  @keyframes ring-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+  }
+  @keyframes ripple {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(3.2); opacity: 0; }
+  }
+  @keyframes live-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgb(47 210 122 / 0.5); }
+    50% { box-shadow: 0 0 0 5px rgb(47 210 122 / 0); }
+  }
+  @keyframes shiny-text {
+    0%, 90%, 100% { background-position: calc(-100% - var(--shiny-width)) 0; }
+    30%, 60% { background-position: calc(100% + var(--shiny-width)) 0; }
+  }
+  @keyframes skeleton {
+    to { transform: translateX(100%); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes hero-scroll {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(-50%, 0, 0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+}
+
+/* Tabular figures in the UI face: prices, sizes, P&L. */
+/* Skip layout and paint for blocks that are off screen; the size hint keeps the scrollbar steady. */
+/* Blur-and-rise text reveal. Hidden until data-shown="true" (Reveal) or immediately with .reveal-now. */
+@utility reveal {
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(10px);
+  transition:
+    opacity 1.5s var(--ease-calm) var(--reveal-delay, 0ms),
+    filter 1.5s var(--ease-calm) var(--reveal-delay, 0ms),
+    transform 1.5s var(--ease-calm) var(--reveal-delay, 0ms);
+  &[data-shown="true"] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
+@utility reveal-now {
+  animation: reveal-in 1.8s var(--ease-calm) var(--reveal-delay, 0ms) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes reveal-in {
+  from { opacity: 0; filter: blur(14px); transform: translateY(14px); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+
+@utility offscreen-skip {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 620px;
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase mono label: section titles, column heads, meta. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+@utility hairline {
+  border: 1px solid var(--color-border);
+}
+
+/* Glass panel: faint top light, hairline border, soft depth. */
+@utility panel {
+  position: relative;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+/* Inset well inside a panel: inputs, option cards, sub-sections. */
+@utility well {
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+}
+
+@utility text-gradient {
+  background: linear-gradient(180deg, #ffffff 20%, rgb(255 255 255 / 0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-gradient-accent {
+  background: linear-gradient(100deg, #ffffff 0%, var(--color-accent) 60%, #b9bcc2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility glow-accent {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+@utility line-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html {
+    overflow-x: clip;
+  }
+  html,
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "liga", "calt", "cv11", "ss01";
+  }
+  body {
+    font-size: 14px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: rgb(255 255 255 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid rgb(255 255 255 / 0.6);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-strong) transparent;
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Landing page surfaces: glass cards that sit in the hero's light. Unlayered so it wins over utilities. */
+.landing .panel {
+  border-radius: 20px;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.015));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 30px 60px -40px rgb(0 0 0 / 0.9);
+}
+.landing .well {
+  border-color: rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.03);
+}
+
+/* Inside the app the UI is neutral: white is the action colour, green and red only mean up and
+   down, and mint is kept for the one thing that is ours, the mulligan. */
+body:has(.app-shell) {
+  --color-accent: #f3f4f6;
+  --color-on-accent: #07080a;
+}
+
+/* A hairline of dashes drifting one way; used where money flows between two parties. */
+.flow-dash {
+  background-image: linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 4px, transparent 4px 12px);
+  background-size: 12px 1px;
+  animation: flow-dash 0.9s linear infinite;
+}
+.flow-dash-back {
+  animation-direction: reverse;
+}
+@keyframes flow-dash {
+  to { background-position: 12px 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-dash { animation: none; }
+}
+
+/* Unit chart: squares stack up column by column each time the chart enters the viewport. */
+.units rect {
+  opacity: 0;
+  transform: translateY(3px);
+  transform-box: fill-box;
+}
+.units[data-shown="true"] rect {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease-out, transform 0.45s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .units rect { opacity: 1; transform: none; }
+}
+
+/* Brand texture: the hatch from the logo's first stroke. Used where a mulligan is switched on. */
+@utility hatch {
+  background-image: repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.1) 0 1px, transparent 1px 7px);
+}
