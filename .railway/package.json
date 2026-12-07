@@ -1,0 +1,8 @@
+{
+  "name": "mulligan-railway",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "railway": "3.20.3"
+  }
+}
