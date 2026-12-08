@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatedNumber, BpsFlow, UsdFlow } from "@/components/ui/animated-number";
 import type { Pool } from "@mulligan/schemas";
 import { TradingGuide } from "@/features/guide/trading-guide";
 import { useRef, useState } from "react";
@@ -8,7 +9,7 @@ import { TokenIcon } from "@/components/ui/token-icon";
 import { ASSETS } from "@/lib/markets/registry";
 import { useUser } from "@/features/account/hooks/use-account";
 import { useLpDeposit, useLpWithdraw, usePool } from "@/features/pool/hooks/use-pool";
-import { formatBps, formatUsd } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 import { useSession } from "@/lib/session/use-session";
 import { LpCard } from "./lp-card";
 import { PoolAccounting, PoolStats } from "./pool-stats";
@@ -84,12 +85,12 @@ export function PoolScreen() {
           <div className="pool-side">
             <section id="pool-position" className="pool-surface pool-wallet">
               <div className="pool-wallet-head">
-                <div><h2>Your liquidity</h2><strong>{wallet ? (myValue === null ? "—" : formatUsd(myValue)) : "Wallet disconnected"}</strong></div>
+                <div><h2>Your liquidity</h2><strong>{wallet ? (myValue === null ? "—" : <UsdFlow units={myValue} />) : "Wallet disconnected"}</strong></div>
                 <span className="pool-token"><TokenIcon asset={ASSETS.USDC} size={48} /></span>
               </div>
               {wallet && <dl className="pool-personal">
-                <div><dt>LP shares</dt><dd>{lpBalance === null ? "—" : formatShares(lpBalance)}</dd></div>
-                <div><dt>Pool ownership</dt><dd>{shareBps === null ? "—" : formatBps(shareBps)}</dd></div>
+                <div><dt>LP shares</dt><dd>{lpBalance === null ? "—" : <AnimatedNumber value={Number(lpBalance) / 1e6} format={{ maximumFractionDigits: 2 }} />}</dd></div>
+                <div><dt>Pool ownership</dt><dd>{shareBps === null ? "—" : <BpsFlow bps={shareBps} />}</dd></div>
               </dl>}
               <div role="group" aria-label="Liquidity action" className="pool-switch">
                 <button aria-pressed={mode === "deposit"} onClick={() => setMode("deposit")}>Deposit</button>

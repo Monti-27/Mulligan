@@ -2,22 +2,21 @@
 
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
+import { AnimatedUsd, BpsFlow, PctFlow, PriceFlow, UsdFlow } from "@/components/ui/animated-number";
 import { AnimatedSidebar } from "@/components/ui/animated-sidebar";
 import { ArrowUpRight, BookOpen, ChevronDown, Layers, Shield } from "@/components/ui/icons";
 import { TokenIcon } from "@/components/ui/token-icon";
 import { usePool } from "@/features/pool/hooks/use-pool";
 import { usePrice, usePriceHistory } from "@/features/price/hooks/use-price";
 import { useMulliganPct } from "@/features/trade/hooks/use-live-quote";
-import { formatBps, formatLeverage, formatPrice, formatUsd, priceFromE8 } from "@/lib/format";
+import { formatBps, formatLeverage, formatUsd, priceFromE8 } from "@/lib/format";
 import { marketMeta } from "@/lib/markets/registry";
 import { useMarket, useMarkets } from "../hooks/use-markets";
 import { windowStats } from "./window-stats";
 
-function marketPrice(symbol: string, value: number) {
-  const decimals = marketMeta(symbol)?.priceDecimals ?? 2;
-  return value.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+function MarketPrice({ symbol, value }: { symbol: string; value: number }) {
+  return <AnimatedUsd value={value} decimals={marketMeta(symbol)?.priceDecimals ?? 2} />;
 }
-const compact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 2 });
 
 function useMarketSummary(symbol: string) {
   const { tick } = usePrice(symbol);
@@ -29,9 +28,8 @@ function useMarketSummary(symbol: string) {
   return { market, config: data?.config, mark, stats };
 }
 
-function changeLabel(change?: number) {
-  if (change === undefined) return "–";
-  return `${change > 0 ? "+" : ""}${change.toFixed(2)}%`;
+function Change({ value }: { value?: number }) {
+  return value === undefined ? "–" : <PctFlow value={value} signed />;
 }
 
 export function MarketBar({ symbol }: { symbol: string }) {
@@ -46,14 +44,14 @@ export function MarketBar({ symbol }: { symbol: string }) {
         <ChevronDown size={16} aria-hidden />
       </button></h1>
       <dl>
-        <div><dt>Mark</dt><dd>{mark === null ? "–" : marketPrice(symbol, mark)}</dd></div>
-        <div><dt>{stats?.hours ?? 24}h change</dt><dd className={stats && stats.change < 0 ? "text-down" : "text-up"}>{changeLabel(stats?.changePct)}</dd></div>
+        <div><dt>Mark</dt><dd>{mark === null ? "–" : <MarketPrice symbol={symbol} value={mark} />}</dd></div>
+        <div><dt>{stats?.hours ?? 24}h change</dt><dd className={stats && stats.change < 0 ? "text-down" : "text-up"}><Change value={stats?.changePct} /></dd></div>
       </dl>
     </header>
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value }: { label: string; value: ReactNode }) {
   return <div className="market-stat"><dt>{label}</dt><dd className="num">{value}</dd></div>;
 }
 
@@ -113,7 +111,7 @@ export function MarketRail({ symbol }: { symbol: string }) {
                     {!compactRail && <>
                       <span className="text-[13px] font-medium">{item.symbol}</span>
                       <span className="text-[10px] text-faint">{formatLeverage(item.maxLeverageX10)}</span>
-                      <span className="num ml-auto text-[12px]">{item.markPriceE8 ? `$${formatPrice(item.markPriceE8, meta?.priceDecimals)}` : "—"}</span>
+                      <span className="num ml-auto text-[12px]">{item.markPriceE8 ? <PriceFlow e8={item.markPriceE8} decimals={meta?.priceDecimals} prefix="$" /> : "—"}</span>
                     </>}
                   </Link>
                 );
@@ -122,23 +120,23 @@ export function MarketRail({ symbol }: { symbol: string }) {
             <RailSection {...rail} initiallyOpen label="Market overview" icon={<TokenIcon asset={marketMeta(symbol)?.base} size={20} />}>
               <div className="rail-quote">
                 <strong>{symbol}</strong>
-                <span className="num">{mark === null ? "–" : marketPrice(symbol, mark)}</span>
-                <span className={stats && stats.change < 0 ? "text-down" : "text-up"}>{changeLabel(stats?.changePct)}</span>
+                <span className="num">{mark === null ? "–" : <MarketPrice symbol={symbol} value={mark} />}</span>
+                <span className={stats && stats.change < 0 ? "text-down" : "text-up"}><Change value={stats?.changePct} /></span>
               </div>
               <dl>
-                <Stat label={`${hours}h volume`} value={stats?.volumeUsd == null ? "–" : compact.format(stats.volumeUsd)} />
-                <Stat label="Long open interest" value={market ? formatUsd(market.longOi, { compact: true }) : "–"} />
-                <Stat label="Short open interest" value={market ? formatUsd(market.shortOi, { compact: true }) : "–"} />
-                <Stat label="Daily volatility" value={market ? formatBps(market.sigmaDailyBps) : "–"} />
+                <Stat label={`${hours}h volume`} value={stats?.volumeUsd == null ? "–" : <AnimatedUsd value={stats.volumeUsd} compact />} />
+                <Stat label="Long open interest" value={market ? <UsdFlow units={market.longOi} compact /> : "–"} />
+                <Stat label="Short open interest" value={market ? <UsdFlow units={market.shortOi} compact /> : "–"} />
+                <Stat label="Daily volatility" value={market ? <BpsFlow bps={market.sigmaDailyBps} /> : "–"} />
               </dl>
               <div className="mt-4 flex justify-between text-xs text-muted"><span>{hours}h low</span><span>{hours}h high</span></div>
               <div className="session-range">{rangePosition !== null && <i style={{ left: `${rangePosition}%` }} />}</div>
-              <div className="num flex justify-between text-[13px]"><span>{stats ? marketPrice(symbol, stats.low) : "–"}</span><span>{stats ? marketPrice(symbol, stats.high) : "–"}</span></div>
+              <div className="num flex justify-between text-[13px]"><span>{stats ? <MarketPrice symbol={symbol} value={stats.low} /> : "–"}</span><span>{stats ? <MarketPrice symbol={symbol} value={stats.high} /> : "–"}</span></div>
             </RailSection>
             <RailSection {...rail} label="Loss protection" icon={<Shield size={18} />}>
               <dl>
-                <Stat label="10 minute premium" value={ten === null ? "–" : `${ten.toFixed(2)}%`} />
-                <Stat label="1 hour premium" value={hour === null ? "–" : `${hour.toFixed(2)}%`} />
+                <Stat label="10 minute premium" value={ten === null ? "–" : <PctFlow value={ten} />} />
+                <Stat label="1 hour premium" value={hour === null ? "–" : <PctFlow value={hour} />} />
               </dl>
               <p className="mt-2 text-xs text-muted">Quoted as a share of position size.</p>
             </RailSection>
@@ -151,10 +149,10 @@ export function MarketRail({ symbol }: { symbol: string }) {
             </RailSection>
             <RailSection {...rail} label="Liquidity pool" icon={<Layers size={18} />}>
               <dl>
-                <Stat label="Total assets" value={pool.data ? formatUsd(pool.data.totalAssets) : "–"} />
-                <Stat label="Reserved" value={pool.data ? formatUsd(pool.data.reserved) : "–"} />
-                <Stat label="Premiums earned" value={pool.data ? formatUsd(pool.data.premiumsEarned) : "–"} />
-                <Stat label="Refunds paid" value={pool.data ? formatUsd(pool.data.refundsPaid) : "–"} />
+                <Stat label="Total assets" value={pool.data ? <UsdFlow units={pool.data.totalAssets} /> : "–"} />
+                <Stat label="Reserved" value={pool.data ? <UsdFlow units={pool.data.reserved} /> : "–"} />
+                <Stat label="Premiums earned" value={pool.data ? <UsdFlow units={pool.data.premiumsEarned} /> : "–"} />
+                <Stat label="Refunds paid" value={pool.data ? <UsdFlow units={pool.data.refundsPaid} /> : "–"} />
               </dl>
               <Link href="/pool" className="mt-4 inline-flex items-center gap-1 text-sm text-mulligan">Manage liquidity <ArrowUpRight aria-hidden className="size-4" /></Link>
             </RailSection>

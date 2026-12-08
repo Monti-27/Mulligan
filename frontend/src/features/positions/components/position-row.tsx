@@ -1,5 +1,6 @@
 "use client";
 
+import { PriceFlow, UsdFlow } from "@/components/ui/animated-number";
 import type { Position } from "@mulligan/schemas";
 import type { ReactNode } from "react";
 import { minus } from "@/components/display";
@@ -7,7 +8,7 @@ import { cn } from "@/components/ui/cn";
 import { TokenIcon } from "@/components/ui/token-icon";
 import { useUnrealizedPnl } from "@/features/positions/hooks/use-positions";
 import { marketMeta } from "@/lib/markets/registry";
-import { formatLeverage, formatPrice, formatUsd, priceFromE8, usdFromBase } from "@/lib/format";
+import { formatLeverage, formatUsd, priceFromE8, usdFromBase } from "@/lib/format";
 import { CloseButton } from "./close-button";
 import { MulliganButton } from "./mulligan-button";
 import { MulliganWindow } from "./mulligan-window";
@@ -35,7 +36,7 @@ function Cell({ label, children, className }: { label: string; children: ReactNo
   );
 }
 
-const price = (e8: string | null) => (e8 ? <span className="num text-[13px]">{formatPrice(e8)}</span> : <span className="num text-[13px] text-faint">–</span>);
+const price = (e8: string | null) => (e8 ? <span className="num text-[13px]"><PriceFlow e8={e8} /></span> : <span className="num text-[13px] text-faint">–</span>);
 
 interface Props {
   position: Position;
@@ -85,7 +86,7 @@ export function PositionRow({ position, selected = false, onSelect, pnlSlot, set
         </button>
       </div>
       <Cell label="Size" className="order-3 lg:order-none">
-        <span className="num text-[13px]">{formatUsd(position.sizeUsd)}</span>
+        <span className="num text-[13px]"><UsdFlow units={position.sizeUsd} /></span>
         {baseSize !== null ? (
           <span className="num hidden text-[11.5px] text-muted lg:block">
             {baseSize.toLocaleString("en-US", { maximumFractionDigits: baseSize < 1 ? 5 : 3 })} {position.symbol}

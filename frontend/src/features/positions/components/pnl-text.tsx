@@ -3,16 +3,17 @@
 import type { Position } from "@mulligan/schemas";
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { BpsFlow, UsdFlow } from "@/components/ui/animated-number";
 import { cn } from "@/components/ui/cn";
 import { useUnrealizedPnl } from "@/features/positions/hooks/use-positions";
-import { formatBps, formatUsd } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 
 export function PnlValue({ pnl, roeBps, className }: { pnl: bigint; roeBps: number | null; className?: string }) {
   const tone = pnl > 0n ? "text-up" : pnl < 0n ? "text-down" : "text-text";
   return (
     <span className={cn("flex flex-col leading-tight", className)}>
-      <span className={cn("num text-[13px]", tone)}>{formatUsd(pnl, { signed: true })}</span>
-      {roeBps !== null ? <span className={cn("num text-[11.5px] opacity-80", tone)}>{formatBps(roeBps, { signed: true })}</span> : null}
+      <span className={cn("num text-[13px]", tone)}><UsdFlow units={pnl} signed /></span>
+      {roeBps !== null ? <span className={cn("num text-[11.5px] opacity-80", tone)}><BpsFlow bps={roeBps} signed /></span> : null}
     </span>
   );
 }

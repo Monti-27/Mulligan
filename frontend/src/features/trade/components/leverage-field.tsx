@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Slider } from "@/components/ui/slider";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 import { formatLeverage } from "@/lib/format";
 import { leverageMarks } from "./ticket-math";
 
@@ -19,7 +20,7 @@ export function LeverageField({ value, onChange, minX10, maxX10 }: Props) {
     <div className="leverage-field">
       <div className="ticket-label">
         <span id={id}>Leverage</span>
-        <span className="leverage-value">{value / 10}×</span>
+        <span className="leverage-value"><AnimatedNumber value={value / 10} format={{ maximumFractionDigits: 1 }} suffix="×" /></span>
       </div>
       <Slider
         className="leverage-slider" data-vaul-no-drag aria-labelledby={id} thumbLabel={`Leverage ${formatLeverage(value)}`}

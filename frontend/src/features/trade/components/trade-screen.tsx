@@ -8,7 +8,7 @@ import { useMarket } from "@/features/markets/hooks/use-markets";
 import { usePool } from "@/features/pool/hooks/use-pool";
 import { PositionsPanel } from "@/features/positions/components/positions-panel";
 import { PriceChart } from "@/features/price/components/price-chart";
-import { formatBps, formatUsd } from "@/lib/format";
+import { BpsFlow, UsdFlow } from "@/components/ui/animated-number";
 import { useSession } from "@/lib/session/use-session";
 import { MobileTradeBar } from "./mobile-trade-bar";
 import { OrderTicket } from "./order-ticket";
@@ -22,9 +22,9 @@ function AccountOverview() {
   return (
     <section className="terminal-panel terminal-account">
       <dl>
-        <div className="market-stat"><dt>Available USDC</dt><dd>{user.data ? formatUsd(user.data.usdcBalance) : "–"}</dd></div>
-        <div className="market-stat"><dt>Pool assets</dt><dd>{pool.data ? formatUsd(pool.data.totalAssets, { compact: true }) : "–"}</dd></div>
-        <div className="market-stat"><dt>Pool utilization</dt><dd>{pool.data ? formatBps(pool.data.utilizationBps) : "–"}</dd></div>
+        <div className="market-stat"><dt>Available USDC</dt><dd>{user.data ? <UsdFlow units={user.data.usdcBalance} /> : "–"}</dd></div>
+        <div className="market-stat"><dt>Pool assets</dt><dd>{pool.data ? <UsdFlow units={pool.data.totalAssets} compact /> : "–"}</dd></div>
+        <div className="market-stat"><dt>Pool utilization</dt><dd>{pool.data ? <BpsFlow bps={pool.data.utilizationBps} /> : "–"}</dd></div>
       </dl>
       <Link href="/pool">View liquidity pool <ArrowUpRight aria-hidden className="size-4" /></Link>
     </section>

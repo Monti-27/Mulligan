@@ -1,9 +1,9 @@
 "use client";
 
 import type { QuoteResponse } from "@mulligan/schemas";
-import { AnimatedUsd } from "@/components/ui/animated-number";
+import { AnimatedUsd, PriceFlow, UsdFlow } from "@/components/ui/animated-number";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatBps, formatPrice, formatUsd, usdFromBase } from "@/lib/format";
+import { formatBps, usdFromBase } from "@/lib/format";
 import { SlippageSetting } from "./slippage-setting";
 
 export function TicketSummary({ quote, loading = false }: { quote: QuoteResponse | undefined; loading?: boolean }) {
@@ -12,13 +12,13 @@ export function TicketSummary({ quote, loading = false }: { quote: QuoteResponse
     <section className="ticket-estimate" aria-label="Order estimate" aria-busy={loading}>
       <div className="ticket-label"><h2>Order estimate</h2><span className="order-method">Market</span></div>
       <dl className="estimate-prices">
-        <div><dt>Est. entry price</dt><dd>{quote ? `$${formatPrice(quote.entryPriceEstimateE8)}` : empty}</dd></div>
-        <div><dt>Liq. price</dt><dd>{quote ? `$${formatPrice(quote.liquidationPriceE8)}` : empty}</dd></div>
+        <div><dt>Est. entry price</dt><dd>{quote ? <PriceFlow e8={quote.entryPriceEstimateE8} prefix="$" /> : empty}</dd></div>
+        <div><dt>Liq. price</dt><dd>{quote ? <PriceFlow e8={quote.liquidationPriceE8} prefix="$" /> : empty}</dd></div>
       </dl>
       <dl className="estimate-costs">
-        <div><dt>Position size</dt><dd>{quote ? formatUsd(quote.sizeUsd) : empty}</dd></div>
-        <div><dt>Open fee</dt><dd>{quote ? formatUsd(quote.openFee) : empty}</dd></div>
-        <div><dt>Protection premium</dt><dd>{quote ? (quote.mulliganWindowSeconds === null ? "Off" : formatUsd(quote.mulliganPremium)) : empty}</dd></div>
+        <div><dt>Position size</dt><dd>{quote ? <UsdFlow units={quote.sizeUsd} /> : empty}</dd></div>
+        <div><dt>Open fee</dt><dd>{quote ? <UsdFlow units={quote.openFee} /> : empty}</dd></div>
+        <div><dt>Protection premium</dt><dd>{quote ? (quote.mulliganWindowSeconds === null ? "Off" : <UsdFlow units={quote.mulliganPremium} />) : empty}</dd></div>
       </dl>
     </section>
   );

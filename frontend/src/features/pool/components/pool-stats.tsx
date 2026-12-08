@@ -1,10 +1,9 @@
+import { UsdFlow } from "@/components/ui/animated-number";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { isLiveMode, liveEnv } from "@/lib/env";
 import type { Pool } from "@mulligan/schemas";
 import { Coins, Layers, Shield } from "@/components/ui/icons";
-import { minus } from "@/components/display";
-import { formatUsd } from "@/lib/format";
 
 type SeriesKey = "assets" | "premiums" | "refunds";
 type Snapshot = { time: number } & Record<SeriesKey, string>;
@@ -78,7 +77,7 @@ export function PoolStats({ pool }: { pool?: Pool }) {
   return <dl className="pool-metrics">{metrics.map(({ series, label, value, icon: Icon, hint }) => (
     <div className="pool-surface pool-metric" key={label}>
       <dt><Icon aria-hidden size={15} />{label}</dt>
-      <dd>{value === undefined ? "—" : formatUsd(value)}</dd>
+      <dd>{value === undefined ? "—" : <UsdFlow units={value} />}</dd>
       <span>{hint}</span>
       {data && data.snapshots.length > 1 && <PoolTrend rows={data.snapshots} series={series} />}
     </div>
@@ -96,8 +95,8 @@ export function PoolAccounting({ pool }: { pool?: Pool }) {
     <h2>Pool accounting</h2>
     <table><thead><tr><th scope="col">Cash flow</th><th scope="col">Total USDC</th></tr></thead><tbody>
       {rows.map(([label, hint, value]) => <tr key={label}><th scope="row">{label}<small>{hint}</small></th>
-        <td>{value === undefined ? "—" : formatUsd(value)}</td></tr>)}
+        <td>{value === undefined ? "—" : <UsdFlow units={value} />}</td></tr>)}
     </tbody><tfoot><tr><th scope="row">Net protection premiums<small>Premiums less refunds</small></th>
-      <td className={net === undefined ? undefined : net < 0n ? "text-down" : net > 0n ? "text-up" : undefined}>{net === undefined ? "—" : minus(formatUsd(net, { signed: true }))}</td></tr></tfoot></table>
+      <td className={net === undefined ? undefined : net < 0n ? "text-down" : net > 0n ? "text-up" : undefined}>{net === undefined ? "—" : <UsdFlow units={net} signed />}</td></tr></tfoot></table>
   </section>;
 }

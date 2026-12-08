@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useMulliganRatePct } from "@/features/markets/components/use-mulligan-rate";
 import { useQuote } from "@/features/trade/hooks/use-trade";
-import { formatUsd } from "@/lib/format";
+import { PctFlow, UsdFlow } from "@/components/ui/animated-number";
 import { MULLIGAN_OFF } from "./ticket-schema";
 
 interface Props {
@@ -26,9 +26,9 @@ interface Props {
 function WindowPrice({ baseRequest, index, market }: { baseRequest: Props["baseRequest"]; index: number; market: Market }) {
   const { data, isPlaceholderData } = useQuote(baseRequest ? { ...baseRequest, mulliganWindowIndex: index } : null);
   const pct = useMulliganRatePct(market, index);
-  if (baseRequest && data && !isPlaceholderData) return <>{formatUsd(data.mulliganPremium)}</>;
+  if (baseRequest && data && !isPlaceholderData) return <UsdFlow units={data.mulliganPremium} />;
   if (baseRequest || pct === null) return <Skeleton className="my-[3px] h-2.5 w-9" />;
-  return <>{pct.toFixed(2)}%</>;
+  return <PctFlow value={pct} />;
 }
 
 export function MulliganPicker({ value, onChange, windows, market, baseRequest }: Props) {

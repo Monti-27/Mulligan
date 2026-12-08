@@ -1,12 +1,13 @@
 "use client";
 
+import { AnimatedNumber, UsdFlow } from "@/components/ui/animated-number";
 import { PageHeader } from "@/components/shell/page-header";
 import { cn } from "@/components/ui/cn";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useUser } from "@/features/account/hooks/use-account";
 import { useLeaderboard } from "@/features/feed/hooks/use-feed";
 import { EmptyState } from "@/features/positions/components/positions-empty";
-import { formatUsd, shortAddress } from "@/lib/format";
+import { shortAddress } from "@/lib/format";
 import { useSession } from "@/lib/session/use-session";
 import { LEADERBOARD_GRID, LeaderboardHead, LeaderboardTable } from "./leaderboard-table";
 import { AccountAvatar } from "@/features/account/components/account-button";
@@ -34,9 +35,9 @@ function YourStats() {
           <span className="num truncate font-mono text-[11.5px] text-faint">{isLiveMode ? shortAddress(wallet, 5) : "Paper account"}</span>
         </span>
       </div>
-      <Cell label="Taken back">{data ? <span className="text-mulligan">{formatUsd(data.totalRefunded)}</span> : <Skeleton className="h-5 w-24" />}</Cell>
-      <Cell label="Mulligans">{data ? data.mulligans : <Skeleton className="h-5 w-10" />}</Cell>
-      <Cell label="Trades">{data ? data.trades : <Skeleton className="h-5 w-10" />}</Cell>
+      <Cell label="Taken back">{data ? <span className="text-mulligan"><UsdFlow units={data.totalRefunded} /></span> : <Skeleton className="h-5 w-24" />}</Cell>
+      <Cell label="Mulligans">{data ? <AnimatedNumber value={data.mulligans} /> : <Skeleton className="h-5 w-10" />}</Cell>
+      <Cell label="Trades">{data ? <AnimatedNumber value={data.trades} /> : <Skeleton className="h-5 w-10" />}</Cell>
     </div>
   );
 }

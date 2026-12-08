@@ -1,9 +1,9 @@
 "use client";
 
+import { UsdFlow } from "@/components/ui/animated-number";
 import { useId } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TokenIcon } from "@/components/ui/token-icon";
-import { formatUsd } from "@/lib/format";
 import { ASSETS } from "@/lib/markets/registry";
 import { toInputString } from "./ticket-math";
 
@@ -32,7 +32,7 @@ export function CollateralField({ value, onChange, onBlur, error, balance, balan
           Collateral
         </label>
         <span id={`${id}-hint`} role={showError ? "alert" : undefined} className={showError ? "collateral-hint text-down" : "collateral-hint text-muted"}>
-          {showError ? error : balanceLoading ? <Skeleton className="h-3 w-24" /> : `${balance === null ? "$0.00" : formatUsd(balance)} available`}
+          {showError ? error : balanceLoading ? <Skeleton className="h-3 w-24" /> : <><UsdFlow units={balance ?? 0n} /> available</>}
         </span>
       </div>
       <div className="amount-input">
