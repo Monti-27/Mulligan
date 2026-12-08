@@ -14,6 +14,8 @@ export interface MulliganMoment {
   entryPriceE8: string;
   exitPriceE8: string;
   openedAt: number;
+  /** When the mulligan filled. */
+  closedAt: number;
   /** Realized pnl at mulligan (signed base units), the number the P&L counts back from. */
   pnl: string;
   refund: string;

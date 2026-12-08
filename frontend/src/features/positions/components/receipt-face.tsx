@@ -3,7 +3,7 @@
 import type { Position } from "@mulligan/schemas";
 import { Check, X } from "@/components/ui/icons";
 import Link from "next/link";
-import { formatWindow, minus } from "@/components/display";
+import { formatWindow } from "@/components/display";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/components/ui/cn";
 import { formatLeverage, formatPrice, formatUsd } from "@/lib/format";
@@ -18,13 +18,16 @@ export function ReceiptFace({ position, onDismiss, className }: { position: Posi
       <>
         <span className="num">{formatUsd(refund)}</span> back
       </>
-    ) : pnl >= 0n ? (
+    ) : pnl > 0n ? (
       <>
-        Kept <span className="num">{formatUsd(pnl)}</span>
+        Kept <span className="num">{formatUsd(pnl, { signed: true })}</span> profit
       </>
+    ) : pnl === 0n ? (
+      "Closed flat"
     ) : (
       "Closed"
     );
+  const capped = refund > 0n && refund < -pnl;
   const shareText = refund > 0n ? `Mulligan taken. ${formatUsd(refund)} back on a ${position.side} ${position.symbol} trade.` : `Mulligan taken.`;
   return (
     <div
@@ -39,7 +42,7 @@ export function ReceiptFace({ position, onDismiss, className }: { position: Posi
           <Check aria-hidden className="size-4" strokeWidth={3} />
         </span>
         <div className="flex flex-col leading-tight">
-          <span className="text-[12px] text-mulligan">Mulligan taken.</span>
+          <span className="text-[12px] text-mulligan">{pnl >= 0n ? "Mulligan taken, no loss." : "Mulligan taken."}</span>
           <span className="text-[18px] font-semibold tracking-[-0.02em] text-text">{headline}</span>
         </div>
       </div>
@@ -57,9 +60,16 @@ export function ReceiptFace({ position, onDismiss, className }: { position: Posi
           </dd>
         </div>
         <div className="flex flex-col">
-          <dt className="text-muted">Loss taken back</dt>
+          <dt className="text-muted">{pnl < 0n ? "Loss refunded" : "Refund"}</dt>
           <dd className="num text-text">
-            {pnl < 0n ? minus(formatUsd(pnl)) : formatUsd(0n)}
+            {pnl < 0n ? (
+              <>
+                {formatUsd(refund)}
+                {capped ? <span className="font-sans text-muted"> of {formatUsd(-pnl)}</span> : null}
+              </>
+            ) : (
+              <span className="font-sans">Not needed</span>
+            )}
             {position.mulliganWindowSeconds ? <span className="font-sans text-muted"> · {formatWindow(position.mulliganWindowSeconds)}</span> : null}
           </dd>
         </div>

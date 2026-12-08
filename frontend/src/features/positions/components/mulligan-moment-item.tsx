@@ -3,29 +3,28 @@
 import type { Position } from "@mulligan/schemas";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
-import { CAMERA_LEAD_S } from "@/features/price/components/rewind-camera";
-import { PnlCountToZero } from "./pnl-text";
+import { REPLAY } from "@/features/price/components/rewind-camera";
+import { PnlRefundCount } from "./pnl-text";
 import { PositionRow } from "./position-row";
 import { usePositionUi, type MulliganMoment } from "./position-ui-store";
 import { ReceiptFace } from "./receipt-face";
 
-const REWIND_S = 0.6;
-/** The chart spends CAMERA_LEAD_S focusing on the trade before it rewinds; the count waits for it. */
-const FLIP_AFTER_COUNT_MS = 180;
+/** The row turns into its receipt shortly after the refund has landed on the chart. */
+const FLIP_AFTER_REFUND_MS = 700;
 
 /**
- * Plays the mulligan moment on a position: P&L counts back to $0.00 while the chart rewinds,
- * then the row flips into its receipt. Reduced motion: cross-fade instead of the flip.
+ * Plays the mulligan moment on a position: as the refund lands on the chart, the P&L counts from
+ * the loss to what is left of it after the refund, then the row flips into its receipt. Reduced motion: cross-fade instead of the flip.
  */
 export function MulliganMomentItem({ position, moment }: { position: Position; moment: MulliganMoment }) {
   const reduced = useReducedMotion() ?? false;
   const dismiss = usePositionUi((s) => s.dismissMoment);
   const [flipped, setFlipped] = useState(false);
-  const leadS = reduced ? 0 : CAMERA_LEAD_S;
+  const delayS = reduced ? 0 : REPLAY.leadS + REPLAY.refundAtS;
   useEffect(() => {
-    const t = setTimeout(() => setFlipped(true), (leadS + REWIND_S) * 1000 + FLIP_AFTER_COUNT_MS);
+    const t = setTimeout(() => setFlipped(true), (delayS + REPLAY.refundS) * 1000 + FLIP_AFTER_REFUND_MS);
     return () => clearTimeout(t);
-  }, [moment.id, leadS]);
+  }, [moment.id, delayS]);
 
   const enter = reduced ? { opacity: 0 } : { opacity: 0, rotateX: 90 };
   const exit = reduced ? { opacity: 0 } : { opacity: 0, rotateX: -90 };
@@ -38,7 +37,7 @@ export function MulliganMomentItem({ position, moment }: { position: Position; m
           </motion.div>
         ) : (
           <motion.div key="row" exit={exit} transition={{ duration: 0.16, ease: [0.4, 0, 1, 1] }}>
-            <PositionRow position={position} mulliganDone pnlSlot={<PnlCountToZero from={BigInt(moment.pnl)} durationS={REWIND_S} delayS={leadS} />} />
+            <PositionRow position={position} mulliganDone pnlSlot={<PnlRefundCount pnl={BigInt(moment.pnl)} refund={BigInt(moment.refund)} durationS={REPLAY.refundS} delayS={delayS} />} />
           </motion.div>
         )}
       </AnimatePresence>

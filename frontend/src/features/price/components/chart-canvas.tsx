@@ -20,11 +20,14 @@ import {
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MulliganMoment } from "@/features/positions/components/position-ui-store";
-import { formatPrice, priceFromE8 } from "@/lib/format";
+import { priceFromE8 } from "@/lib/format";
 import { alpha, chartOptions, readPalette, type ChartPalette } from "./chart-theme";
 import { focusOnTrade } from "./rewind-camera";
 import { barAt, rewindGeometry, type RewindGeometry } from "./rewind-geometry";
-import { RewindOverlay } from "./rewind-overlay";
+import { RewindOverlay, type ReplayFacts } from "./rewind-overlay";
+
+/** Moments already replayed in this tab, so remounting the chart does not play them again. */
+const replayed = new Set<number>();
 
 export type ChartKind = "area" | "candles";
 
@@ -37,6 +40,7 @@ export interface ChartFocus {
 }
 
 export interface ChartCanvasProps {
+  precision: number;
   candles: Candle[];
   stepS: number;
   tick: PriceTick | null;
@@ -53,7 +57,7 @@ function pushBar(series: AnySeries, kind: ChartKind, bar: Candle) {
   else (series as ISeriesApi<"Candlestick">).update({ ...bar, time: ts(bar.time) });
 }
 
-export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment }: ChartCanvasProps) {
+export default function ChartCanvas({ precision, candles, stepS, tick, kind, focus, moment }: ChartCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<AnySeries | null>(null);
@@ -114,7 +118,7 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
     const chart = chartRef.current;
     const p = paletteRef.current;
     if (!chart || !p) return;
-    const priceFormat = { type: "price" as const, precision: 2, minMove: 0.01 };
+    const priceFormat = { type: "price" as const, precision, minMove: 10 ** -precision };
     const series: AnySeries =
       kind === "area"
         ? chart.addSeries(AreaSeries, {
@@ -153,7 +157,7 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
       seriesRef.current = null;
       markersRef.current = null;
     };
-  }, [kind]);
+  }, [kind, precision]);
 
   // History.
   useEffect(() => {
@@ -204,7 +208,7 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
     for (const l of linesRef.current) series.removePriceLine(l);
     linesRef.current = [];
     markersRef.current?.setMarkers([]);
-    if (!shown) return;
+    if (!shown || playing) return;
     const entryColor = shown.mulliganActive ? p.mulligan : p.muted;
     linesRef.current.push(
       series.createPriceLine({ price: shown.entry, color: entryColor, lineWidth: 1, lineStyle: LineStyle.Solid, axisLabelVisible: true, title: shown.mulliganActive ? "Entry · mulligan" : "Entry" }),
@@ -218,43 +222,53 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
         { time: ts(bar.time), position: "atPriceMiddle", price: shown.entry, shape: "circle", color: shown.side === "long" ? p.up : p.down, size: 1 },
       ]);
     }
-  }, [shown, seriesVersion, candles]);
+  }, [shown, playing, seriesVersion, candles]);
 
-  // Mulligan moment: focus the camera on the trade, measure its path, then play the overlay.
+  // Mulligan moment: move the camera onto the trade, measure it, then play the replay over it.
   const reduced = useReducedMotion() ?? false;
   const restoreRef = useRef<(() => Promise<void>) | null>(null);
+  const stepRef = useRef(stepS);
+  useEffect(() => {
+    stepRef.current = stepS;
+  }, [stepS]);
   useEffect(() => {
     const chart = chartRef.current;
     const series = seriesRef.current;
-    if (!moment || !chart || !series) return;
+    if (!moment || !chart || !series || replayed.has(moment.id)) return;
     let cancelled = false;
     const entry = priceFromE8(moment.entryPriceE8);
     const exit = priceFromE8(moment.exitPriceE8);
+    const measure = () => {
+      const s = seriesRef.current;
+      if (cancelled || !s) return;
+      setGeometry(
+        rewindGeometry({ id: moment.id, chart, series: s, bars: barsRef.current, stepS: stepRef.current, openedAt: moment.openedAt, closedAt: moment.closedAt, entry, exit }),
+      );
+    };
+    const timeScale = chart.timeScale();
+    let watching = false;
     void (async () => {
       await new Promise((r) => requestAnimationFrame(r));
       if (cancelled) return;
+      replayed.add(moment.id);
       setPlaying(moment);
-      restoreRef.current = reduced ? null : await focusOnTrade({ chart, series, bars: barsRef.current, openedAt: moment.openedAt, entry, exit });
+      restoreRef.current = await focusOnTrade({ chart, series, bars: barsRef.current, openedAt: moment.openedAt, closedAt: moment.closedAt, entry, exit, instant: reduced });
       if (cancelled) return;
       requestAnimationFrame(() => {
         if (cancelled) return;
-        setGeometry(
-          rewindGeometry({
-            id: moment.id,
-            chart,
-            series,
-            bars: barsRef.current,
-            openedAt: moment.openedAt,
-            entry,
-            exit,
-            losing: BigInt(moment.pnl) < 0n,
-            entryLabel: `$${formatPrice(moment.entryPriceE8)}`,
-          }),
-        );
+        measure();
+        // A new bar or a resize moves the trade on screen while the replay holds; follow it.
+        watching = true;
+        timeScale.subscribeVisibleLogicalRangeChange(measure);
+        timeScale.subscribeSizeChange(measure);
       });
     })();
     return () => {
       cancelled = true;
+      if (watching) {
+        timeScale.unsubscribeVisibleLogicalRangeChange(measure);
+        timeScale.unsubscribeSizeChange(measure);
+      }
     };
   }, [moment, reduced]);
 
@@ -265,6 +279,26 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
     restoreRef.current = null;
     if (restore) void restore();
   }, []);
+  // When the trade cannot be placed (its entry is older than the loaded bars), skip the replay.
+  useEffect(() => {
+    if (!playing || geometry) return;
+    const t = setTimeout(clear, 1200);
+    return () => clearTimeout(t);
+  }, [playing, geometry, clear]);
+
+  const facts = useMemo<ReplayFacts | null>(
+    () =>
+      playing
+        ? {
+            side: playing.side,
+            pnl: BigInt(playing.pnl),
+            refund: BigInt(playing.refund),
+            entryLabel: priceFromE8(playing.entryPriceE8).toFixed(precision),
+            exitLabel: priceFromE8(playing.exitPriceE8).toFixed(precision),
+          }
+        : null,
+    [playing, precision],
+  );
 
   return (
     <div className="relative h-full w-full">
@@ -277,10 +311,10 @@ export default function ChartCanvas({ candles, stepS, tick, kind, focus, moment 
           <div className="text-[11px] text-faint">
             {new Date(hover.time * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
           </div>
-          <div className="num text-[14px] font-medium">${hover.price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div className="num text-[14px] font-medium">${hover.price.toLocaleString("en-US", { minimumFractionDigits: precision, maximumFractionDigits: precision })}</div>
         </div>
       ) : null}
-      {geometry ? <RewindOverlay key={geometry.id} geometry={geometry} onDone={clear} /> : null}
+      {geometry && facts ? <RewindOverlay key={geometry.id} geometry={geometry} facts={facts} onDone={clear} /> : null}
     </div>
   );
 }

@@ -1,8 +1,26 @@
 import type { IChartApi, IRange, ISeriesApi, SeriesType } from "lightweight-charts";
 import type { Candle } from "@mulligan/schemas";
+import { tradeBars } from "./rewind-geometry";
 
-const ZOOM_IN_MS = 380;
-const ZOOM_OUT_MS = 420;
+const ZOOM_IN_MS = 420;
+const ZOOM_OUT_MS = 480;
+
+/**
+ * The mulligan replay, in seconds from the moment the camera has settled on the trade. The chart
+ * overlay and the position row both read these so the numbers change together.
+ */
+export const REPLAY = {
+  /** Camera move onto the trade, before anything else happens. */
+  leadS: ZOOM_IN_MS / 1000,
+  /** The trade's path is drawn from entry to the mulligan fill. */
+  drawS: 0.8,
+  /** The refund lands: the loss area clears and the numbers settle. */
+  refundAtS: 1.3,
+  refundS: 0.6,
+  /** The settled picture stays readable until here, then fades. */
+  fadeAtS: 4.9,
+  totalS: 5.3,
+} as const;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 const lerp = (a: IRange<number>, b: IRange<number>, t: number): IRange<number> => ({
@@ -24,48 +42,51 @@ function tween(ms: number, frame: (t: number) => void): Promise<void> {
 }
 
 /**
- * Moves the camera onto the trade (entry bar to now, entry price to exit price) so the rewind
- * reads even when the price barely moved. Resolves with a function that flies back.
+ * Moves the camera onto the trade: its bars with room either side, and every price it touched
+ * between the entry and the mulligan fill, so the move reads even when the price barely changed.
+ * Resolves with a function that flies back, or null when the trade is not on the chart.
  */
 export async function focusOnTrade(args: {
   chart: IChartApi;
   series: ISeriesApi<SeriesType>;
   bars: Candle[];
   openedAt: number;
+  closedAt: number;
   entry: number;
   exit: number;
+  instant?: boolean;
 }): Promise<(() => Promise<void>) | null> {
-  const { chart, series, bars, openedAt, entry, exit } = args;
+  const { chart, series, bars, openedAt, closedAt, entry, exit } = args;
   const ts = chart.timeScale();
   const ps = series.priceScale();
   const fromL = ts.getVisibleLogicalRange();
   const fromP = ps.getVisibleRange();
-  const entryIdx = bars.findLastIndex((b) => b.time <= openedAt);
-  if (!fromL || !fromP || entryIdx < 0) return null;
+  const span = tradeBars(bars, openedAt, closedAt);
+  if (!fromL || !fromP || !span) return null;
 
-  const lastIdx = bars.length - 1;
-  const span = Math.max(lastIdx - entryIdx, 1);
-  const pad = Math.max(6, span * 0.6);
-  const toL = { from: entryIdx - pad, to: lastIdx + pad };
-  const lo = Math.min(entry, exit);
-  const hi = Math.max(entry, exit);
-  const margin = Math.max((hi - lo) * 0.65, entry * 0.0005);
+  const pad = Math.max(3.5, (span.to - span.from) * 0.5);
+  const toL = { from: span.from - pad, to: span.to + pad };
+  let lo = Math.min(entry, exit);
+  let hi = Math.max(entry, exit);
+  for (let i = span.from; i < span.to; i++) {
+    lo = Math.min(lo, bars[i]!.close);
+    hi = Math.max(hi, bars[i]!.close);
+  }
+  const margin = Math.max((hi - lo) * 0.9, entry * 0.0008);
   const toP = { from: lo - margin, to: hi + margin };
   const startL = { from: fromL.from, to: fromL.to };
   const startP = { from: fromP.from, to: fromP.to };
 
   ps.setAutoScale(false);
-  await tween(ZOOM_IN_MS, (t) => {
-    ts.setVisibleLogicalRange(lerp(startL, toL, t));
-    ps.setVisibleRange(lerp(startP, toP, t));
-  });
+  const move = (a: IRange<number>, b: IRange<number>, pa: IRange<number>, pb: IRange<number>) => (t: number) => {
+    ts.setVisibleLogicalRange(lerp(a, b, t));
+    ps.setVisibleRange(lerp(pa, pb, t));
+  };
+  if (args.instant) move(startL, toL, startP, toP)(1);
+  else await tween(ZOOM_IN_MS, move(startL, toL, startP, toP));
   return async () => {
-    await tween(ZOOM_OUT_MS, (t) => {
-      ts.setVisibleLogicalRange(lerp(toL, startL, t));
-      ps.setVisibleRange(lerp(toP, startP, t));
-    });
+    if (args.instant) move(toL, startL, toP, startP)(1);
+    else await tween(ZOOM_OUT_MS, move(toL, startL, toP, startP));
     ps.setAutoScale(true);
   };
 }
-
-export const CAMERA_LEAD_S = ZOOM_IN_MS / 1000;
