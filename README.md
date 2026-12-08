@@ -9,7 +9,14 @@ Mulligan is a perpetuals exchange on Solana where you can buy the right to take 
 
 The public exchange runs on **Solana devnet** with test USDC. You can trade SOL, BTC, ETH and DOGE, or supply USDC to the pool that takes the other side.
 
-[Open the trading terminal](https://mulligan.up.railway.app/trade/SOL) · [View the pool](https://mulligan.up.railway.app/pool) · [Inspect the devnet program](https://explorer.solana.com/address/HsmZJKKrgfQ6w4xTubjBE7VXVPWBP6m6jgKicTxQywcz?cluster=devnet)
+**Live on devnet:** [https://mulligan.up.railway.app/trade/SOL](https://mulligan.up.railway.app/trade/SOL)
+
+| Deployment | Details |
+| --- | --- |
+| Program ID | [`HsmZJKKrgfQ6w4xTubjBE7VXVPWBP6m6jgKicTxQywcz`](https://explorer.solana.com/address/HsmZJKKrgfQ6w4xTubjBE7VXVPWBP6m6jgKicTxQywcz?cluster=devnet) |
+| Pool account | [`DGePK6md…Q1SJ52LK`](https://explorer.solana.com/address/DGePK6md6DKFoVRUmpXk6hg4pU3BcSHWL9kTQ1SJ52LK?cluster=devnet) · [View pool](https://mulligan.up.railway.app/pool) |
+| Public API | [Markets](https://api-production-d127478d.up.railway.app/markets) · [Pool balances](https://api-production-d127478d.up.railway.app/pool) |
+| Network | Solana devnet · test USDC |
 
 ## What a mulligan buys you
 
