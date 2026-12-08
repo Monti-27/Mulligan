@@ -9,7 +9,7 @@ import { usePositions } from "@/features/positions/hooks/use-positions";
 import { useSession } from "@/lib/session/use-session";
 import { OpenPositions } from "./open-positions";
 import { PositionHistory } from "./position-history";
-import { POSITION_GRID } from "./position-row";
+import { POSITION_GRID, POSITION_MIN_WIDTH } from "./position-row";
 import { usePositionUi } from "./position-ui-store";
 import { useMulliganMoments } from "./use-mulligan-moments";
 
@@ -17,11 +17,11 @@ const LIVE: Position["status"][] = ["pending_open", "open", "pending_close", "pe
 
 /** Table-shaped placeholder: the real header, then rows with a bar in every column. */
 function ListSkeleton() {
-  const widths = ["w-28", "w-16", "w-14", "w-14", "w-14", "w-20", "w-24", "w-12"];
+  const widths = ["w-24", "w-16", "w-12", "w-12", "w-12", "w-16", "w-12", "w-24"];
   return (
-    <div className="flex flex-col lg:min-w-[760px]" aria-busy>
+    <div className={cn("flex flex-col", POSITION_MIN_WIDTH)} aria-busy>
       {[0, 1, 2].map((r) => (
-        <div key={r} className={cn("grid h-12 grid-cols-4 items-center gap-3 border-b border-border px-4", POSITION_GRID)}>
+        <div key={r} className={cn("grid h-[52px] grid-cols-4 items-center gap-x-3 border-b border-border px-4", POSITION_GRID)}>
           {widths.map((w, i) => (
             <Skeleton key={i} className={cn("h-3", w, i > 3 && "max-lg:hidden")} />
           ))}
@@ -47,7 +47,7 @@ export function PositionsPanel({ symbol, className }: { symbol: string; classNam
   return (
     <section className={cn("flex min-h-0 flex-col", className)}>
       <Tabs defaultValue="open" className="flex min-h-0 flex-1 flex-col">
-        <TabsList aria-label="Positions" className="exchange-tabs shrink-0">
+        <TabsList aria-label="Positions" className="positions-tabs shrink-0">
           <TabsTrigger value="open">
             Positions {wallet ? <TabCount>{open.filter((p) => LIVE.includes(p.status)).length}</TabCount> : null}
           </TabsTrigger>
