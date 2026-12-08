@@ -42,10 +42,12 @@ export function GuideNudge({ anchor, onOpen }: { anchor: RefObject<HTMLElement |
   const button = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (alreadySeen()) return;
+    // "?tour" in the address always shows it, for demos and for checking it after a deploy.
+    const forced = new URLSearchParams(window.location.search).has("tour");
+    if (!forced && alreadySeen()) return;
     const t = setTimeout(() => {
       // Never interrupt something the visitor has already opened.
-      if (document.querySelector('[role="dialog"], dialog[open], [role="menu"]')) return;
+      if (document.querySelector('[role="dialog"][data-state="open"], dialog[open], [role="menu"][data-state="open"]')) return;
       setShown(true);
     }, APPEAR_MS);
     return () => clearTimeout(t);
