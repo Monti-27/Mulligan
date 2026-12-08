@@ -1,0 +1,411 @@
+/* Trading guide: a story-style walkthrough. One dialog, five animated chapters. */
+
+.guide-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgb(2 3 5 / 0.8);
+  animation: guide-fade 0.3s var(--ease-calm) both;
+}
+
+.guide {
+  --guide-hatch: repeating-linear-gradient(-45deg, rgb(7 8 10 / 0.16) 0 1px, transparent 1px 5px);
+  position: fixed;
+  z-index: 101;
+  inset: 50% auto auto 50%;
+  width: min(440px, calc(100vw - 24px));
+  height: min(620px, calc(100dvh - 24px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  outline: 0;
+  background: #030406;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  transform: translate(-50%, -50%);
+  animation: guide-in 0.45s var(--ease-calm) both;
+}
+
+/* Faint drafting grid behind the scene, fading out before the copy. */
+.guide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(210 220 235 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(210 220 235 / 0.07) 1px, transparent 1px);
+  background-size: 88px 88px;
+  background-position: center -18px;
+  mask-image: linear-gradient(#000 0%, #000 55%, transparent 80%);
+}
+
+.guide button {
+  cursor: pointer;
+}
+.guide :is(button):focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+/* ---------- top bar ---------- */
+.guide-top {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 10px 12px 0;
+  color: var(--color-muted);
+}
+.guide-top button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  transition: background-color 0.2s, color 0.2s;
+}
+.guide-top button:hover {
+  background: var(--color-surface-2);
+  color: var(--color-text);
+}
+
+.guide-progress {
+  display: flex;
+  gap: 4px;
+  margin: 0 16px;
+}
+.guide-progress button {
+  flex: 1;
+  padding: 10px 0;
+}
+.guide-progress i {
+  display: block;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.12);
+}
+.guide-progress [data-done="true"] i {
+  background: var(--color-text);
+}
+.guide-progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-text);
+  transform-origin: left;
+  animation: guide-elapsed linear forwards;
+}
+
+/* ---------- scene ---------- */
+.guide-scene {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 28px 0;
+  animation: guide-scene-in 0.5s var(--ease-calm) both;
+}
+.guide-stage-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.guide-asset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-asset strong {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.guide-asset small {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+
+.guide-stage {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  overflow: visible;
+}
+.guide-line {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.4s, opacity 0.4s;
+}
+.guide-line[data-tone="up"] {
+  stroke: var(--color-up);
+}
+.guide-line[data-tone="down"] {
+  stroke: var(--color-down);
+}
+.guide-line[data-faded="true"] {
+  stroke: var(--color-faint);
+}
+.guide-ticker {
+  stroke-width: 2.6;
+  mask: linear-gradient(to right, transparent, #000 22%);
+}
+.guide-branch {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 3 5;
+  transition: opacity 0.4s;
+}
+.guide-branch[data-tone="up"] {
+  stroke: var(--color-up);
+}
+.guide-branch[data-tone="down"] {
+  stroke: var(--color-down);
+}
+.guide-branch[data-dim="true"] {
+  opacity: 0.32;
+}
+.guide-branch[data-dim="false"] {
+  opacity: 0;
+}
+.guide-level {
+  stroke: rgb(255 255 255 / 0.32);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+.guide-level[data-tone="down"] {
+  stroke: var(--color-down);
+  stroke-opacity: 0.8;
+}
+.guide-head {
+  fill: var(--color-text);
+}
+.guide-head[data-tone="down"] {
+  fill: var(--color-down);
+}
+
+.guide-tag rect {
+  fill: var(--color-surface-3);
+}
+.guide-tag text {
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--color-text);
+}
+.guide-tag[data-tone="solid"] rect {
+  fill: var(--color-text);
+}
+.guide-tag[data-tone="solid"] text {
+  fill: var(--color-bg);
+}
+.guide-tag[data-tone="up"] rect {
+  fill: var(--color-up);
+}
+.guide-tag[data-tone="down"] rect {
+  fill: var(--color-down);
+}
+.guide-tag:is([data-tone="up"], [data-tone="down"]) text {
+  fill: #07080a;
+}
+
+.guide-window {
+  fill: url(#guide-hatch-text);
+}
+.guide-window-edge {
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 1;
+}
+.guide-window-label {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  fill: var(--color-muted);
+}
+
+/* ---------- chips ---------- */
+.guide-chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.guide-chip-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.guide-chip-wide {
+  flex: 1;
+  max-width: 132px;
+}
+.guide-chip-wide :is(button, .guide-chip) {
+  width: 100%;
+}
+.guide-chip-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.guide-chip {
+  display: inline-flex;
+  min-width: 64px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-3);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: background-color 0.3s, color 0.3s;
+}
+.guide-chip[data-on="true"] {
+  background-color: var(--color-text);
+  background-image: var(--guide-hatch);
+  color: var(--color-bg);
+}
+.guide-chip[data-tone="up"] {
+  color: var(--color-up);
+}
+.guide-chip[data-tone="down"] {
+  color: var(--color-down);
+}
+.guide-press {
+  display: inline-block;
+  transition: transform 0.15s var(--ease-calm);
+}
+.guide-chip:has(.guide-press[data-pressed="true"]) {
+  transform: scale(0.94);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14);
+}
+.guide-chip:has(.guide-press) {
+  transition: transform 0.15s var(--ease-calm), box-shadow 0.3s, background-color 0.3s, color 0.3s;
+}
+
+.guide-slider {
+  position: relative;
+  height: 20px;
+  margin: 12px auto 0;
+  width: min(100%, 300px);
+  overflow: hidden;
+  border-radius: var(--radius-chip);
+  background: var(--color-surface-2);
+}
+.guide-slider span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 8px;
+  border-radius: inherit;
+  background-color: var(--color-text);
+  background-image: var(--guide-hatch);
+}
+.guide-ticks {
+  display: flex;
+  justify-content: space-between;
+  width: min(100%, 300px);
+  margin: 7px auto 0;
+  padding: 0 4px;
+}
+.guide-ticks i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-faint);
+}
+
+/* ---------- copy and buttons ---------- */
+.guide-copy {
+  padding: 18px 28px 6px;
+  text-align: center;
+  animation: guide-copy-in 0.6s var(--ease-calm) both;
+}
+.guide-copy h2 {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.guide-copy p {
+  max-width: 38ch;
+  margin: 8px auto 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--color-muted);
+}
+.guide-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding: 14px 16px 16px;
+}
+.guide-actions button {
+  flex: 1;
+  height: 46px;
+  border-radius: 999px;
+  background: var(--color-surface-2);
+  font-size: 14px;
+  font-weight: 600;
+  transition: filter 0.2s, transform 0.15s;
+}
+.guide-actions button:hover {
+  filter: brightness(1.15);
+}
+.guide-actions button:active {
+  transform: scale(0.98);
+}
+.guide-actions .guide-primary {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+@keyframes guide-elapsed {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes guide-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes guide-in {
+  from { opacity: 0; transform: translate(-50%, -48%) scale(0.98); }
+  to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+@keyframes guide-scene-in {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@keyframes guide-copy-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-height: 640px) {
+  .guide-scene { padding-top: 6px; }
+  .guide-copy { padding-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guide, .guide-backdrop, .guide-scene, .guide-copy { animation: none; }
+  .guide-progress-fill { animation-timing-function: steps(5, end); }
+}
