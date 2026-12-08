@@ -156,6 +156,50 @@ cargo-build-sbf --arch v3 --tools-version v1.57 --manifest-path programs/mulliga
 MULLIGAN_REQUIRE_SO=1 cargo test --locked --features devnet --test svm
 ```
 
+## Pool stress test
+
+Can the pool pay what it promises? This test replays 91 days of real SOL one-minute candles (1 September to 30 November 2026, 131,040 candles, price between $64.87 and $124.95) against the pool, using the program's own pricing math from the SDK and the [devnet parameters](program/config/devnet.json).
+
+The setup is deliberately hostile to the pool:
+
+- **The book is full the whole time.** A new position opens every minute so that open interest sits at the cap on every side being traded, for all 91 days.
+- **Every trade buys a mulligan**, at 10× leverage.
+- **Two kinds of trader.** A *hold* trader exits when the window ends: a loss is refunded, a profit is paid. An *oracle* trader knows the future and exits at the single best price inside the window, using each candle's high and low. Nobody can trade like the oracle; it is the upper bound on what the pool can owe.
+- **Three books.** Balanced longs and shorts, all longs, and all shorts.
+- **Volatility is priced the way the keeper does it**: realized over the last 24 hours, floored, and limited to one step a minute. Over the period it moved between 2.50% and 6.81% a day.
+
+The pool starts with 1,000,000 USDC and keeps 75% of premiums and fees. The other 25% is the protocol share and is not counted as pool income.
+
+| Window | Trader | Book | Pool result per $1,000 traded | Worst drawdown | Worst day | Losing days |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 10 min | Hold | Balanced | +$1.45 | 1.59% of pool | none | 0 of 90 |
+| 10 min | Hold | All long | +$1.46 | 1.63% | none | 0 of 90 |
+| 10 min | Hold | All short | +$1.44 | 1.01% | none | 0 of 90 |
+| 10 min | Oracle | Balanced | +$0.55 | 6.61% | −$23,142 | 4 of 90 |
+| 10 min | Oracle | All long | +$0.57 | 2.52% | −$12,449 | 8 of 90 |
+| 10 min | Oracle | All short | +$0.54 | 4.99% | −$34,014 | 7 of 90 |
+| 1 hour | Hold | Balanced | +$2.29 | 1.34% | none | 0 of 90 |
+| 1 hour | Hold | All long | +$2.35 | 1.39% | −$5,831 | 1 of 90 |
+| 1 hour | Hold | All short | +$2.22 | 1.25% | −$2,294 | 3 of 90 |
+| 1 hour | Oracle | Balanced | −$0.15 | 18.00% | −$27,440 | 52 of 90 |
+| 1 hour | Oracle | All long | −$0.02 | 7.12% | −$21,924 | 43 of 90 |
+| 1 hour | Oracle | All short | −$0.28 | 17.35% | −$30,588 | 53 of 90 |
+
+**What it shows.**
+
+- **Against traders without foresight the pool did not have a losing day on the 10-minute window**, on any book, and its worst peak-to-trough drawdown was 1.63% of the pool.
+- **Against the oracle on the 10-minute window the pool still came out ahead**, with a worst drawdown of 6.61%.
+- **The one-hour window is the thin one.** A trader with perfect foresight, filling the book to the cap for three months, takes 16.5% of the pool in the worst case, with an 18% drawdown. The pool stays solvent throughout. Premiums alone cover the oracle's winnings in that case ($5.19M collected against $5.03M paid); the pool's loss comes from the 25% protocol share.
+- **The one-sided books behave like the balanced one.** The period includes a fall from about $125 to $65, and an all-long book through it was still positive for hold traders.
+
+**What it does not show.** Results per $1,000 are not a yield forecast: the test assumes the book is full every minute, which is far more volume than a real pool would see, and that is why fees are a large part of the income. Binance spot candles stand in for the Pyth prices the program settles on, and positions fill at candle closes. Position size comes from the starting pool and does not compound. The first day only warms up the volatility estimate, so 90 days are traded. Liquidations inside the window are not modelled separately, because a protected position that is liquidated in its window is refunded the same way.
+
+**Run it yourself.** The script downloads the candles from Binance's public data API on first run and prints the full table, including premiums, fees, refunds and profits paid for each case. [Stress script](program/scripts/stress.ts)
+
+```bash
+pnpm --filter @mulligan/program stress
+```
+
 ## Verified on devnet
 
 Every number in this section comes from confirmed devnet transactions. Open any link and compare the token balance changes and program logs with the table.
