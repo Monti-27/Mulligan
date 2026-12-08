@@ -9,7 +9,7 @@ Mulligan is a perpetuals exchange on Solana where you can buy the right to take 
 
 The public exchange runs on **Solana devnet** with test USDC. You can trade SOL, BTC, ETH and DOGE, or supply USDC to the pool that takes the other side.
 
-**Live on devnet:** [https://mulligan.up.railway.app/trade/SOL](https://mulligan.up.railway.app/trade/SOL)
+**Live on devnet:** [https://mulligan.up.railway.app/](https://mulligan.up.railway.app/)
 
 | Deployment | Details |
 | --- | --- |
