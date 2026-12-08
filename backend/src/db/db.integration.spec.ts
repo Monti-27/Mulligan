@@ -7,6 +7,7 @@ import { IndexerService } from '../modules/indexer/indexer.service.js';
 import { PositionRepo } from '../modules/indexer/position.repo.js';
 import { CandleRepo } from '../modules/price/candle.repo.js';
 import type { Database } from './db.tokens.js';
+import { FeedController } from '../modules/feed/feed.controller.js';
 import { leaderboard } from './queries/leaderboard.js';
 import * as schema from './schema.js';
 
@@ -117,6 +118,19 @@ describe.skipIf(!url)('database (integration)', () => {
     await repo.snapshotPool({ ...pool, totalAssets: '9' }, 60);
     const rows = await db.select().from(schema.poolSnapshots);
     expect(rows).toEqual([{ ts: 60, assets: '9', reserved: '2', premiums: '3', refunds: '4', utilizationBps: 5 }]);
+  });
+
+  it('serves the latest pool reading per quarter hour in chronological order', async () => {
+    const start = Math.floor(Date.now() / 900000) * 900 - 1800;
+    const repo = new PositionRepo(db);
+    const pool = { totalAssets: '9', reserved: '2', premiumsEarned: '3', refundsPaid: '4', utilizationBps: 5 } as Pool;
+    for (const time of [start - 90000, start, start + 60, start + 900]) {
+      await repo.snapshotPool(pool, time);
+    }
+    const result = await new FeedController(repo, db).history();
+    expect(result.snapshots).toEqual([start + 60, start + 900].map(time => ({
+      time, assets: '9', premiums: '3', refunds: '4',
+    })));
   });
 
   it('indexes a webhook: re-reads the position, stores it, publishes position, feed and pool', async () => {

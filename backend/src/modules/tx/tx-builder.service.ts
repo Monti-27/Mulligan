@@ -9,6 +9,7 @@ import {
   getBase64EncodedWireTransaction,
   type Instruction,
   pipe,
+  setTransactionMessageComputeUnitPrice,
   setTransactionMessageFeePayer,
   setTransactionMessageLifetimeUsingBlockhash,
 } from '@solana/kit';
@@ -53,6 +54,7 @@ export class TxBuilderService {
           },
           m,
         ),
+      (m) => setTransactionMessageComputeUnitPrice(0n, m),
       (m) => appendTransactionMessageInstructions(input.instructions, m),
     );
     const tx = compileTransaction(message);

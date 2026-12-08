@@ -2,8 +2,11 @@ import { HttpStatus } from '@nestjs/common';
 import {
   AccountRole,
   address,
+  decompileTransactionMessage,
   generateKeyPairSigner,
   getBase58Decoder,
+  getCompiledTransactionMessageDecoder,
+  getTransactionMessageComputeUnitPrice,
   getTransactionDecoder,
   getTransactionEncoder,
   type Instruction,
@@ -168,6 +171,11 @@ describe('TxSubmitService', () => {
       Buffer.from(unsigned.transaction, 'base64'),
     );
     expect(b64(wire.messageBytes)).toBe(unsigned.message);
+    const message = decompileTransactionMessage(
+      getCompiledTransactionMessageDecoder().decode(wire.messageBytes),
+    );
+    if (message.version !== 0) throw new Error('Expected a v0 transaction');
+    expect(getTransactionMessageComputeUnitPrice(message)).toBe(0n);
     expect(unsigned.expiresAt).toBeGreaterThan(Date.now() / 1000);
   });
 
