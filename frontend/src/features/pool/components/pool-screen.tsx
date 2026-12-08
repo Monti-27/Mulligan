@@ -1,18 +1,21 @@
 "use client";
 
 import type { Pool } from "@mulligan/schemas";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { TradingGuide } from "@/features/guide/trading-guide";
+import { useRef, useState } from "react";
+import { ChevronDown, Dashboard, Invoice, Shield, Wallet } from "@/components/ui/icons";
+import { TokenIcon } from "@/components/ui/token-icon";
+import { ASSETS } from "@/lib/markets/registry";
 import { useUser } from "@/features/account/hooks/use-account";
 import { useLpDeposit, useLpWithdraw, usePool } from "@/features/pool/hooks/use-pool";
 import { formatBps, formatUsd } from "@/lib/format";
 import { useSession } from "@/lib/session/use-session";
 import { LpCard } from "./lp-card";
-import { PoolStats } from "./pool-stats";
+import { PoolAccounting, PoolStats } from "./pool-stats";
 import { UtilizationMeter } from "./utilization-meter";
 import { isLiveMode } from "@/lib/env";
 import { PoolParameters } from "./pool-parameters";
-import { PageHeader } from "@/components/shell/page-header";
+import "./pool.css";
 
 /** LP shares use 6 decimals like USDC; shown as plain units. */
 const formatShares = (units: bigint) => (Number(units) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 });
@@ -30,7 +33,9 @@ const freeAssets = (pool: Pool) => {
 };
 
 export function PoolScreen() {
-  const { data: pool } = usePool();
+  const { data: pool, isError, refetch } = usePool();
+  const rules = useRef<HTMLDetailsElement>(null);
+  const [mode, setMode] = useState<"deposit" | "withdraw">("deposit");
   const { wallet } = useSession();
   const user = useUser(wallet);
   const deposit = useLpDeposit();
@@ -49,64 +54,75 @@ export function PoolScreen() {
       : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col border-border lg:border-x">
-      <PageHeader title="Pool">
-        LPs take the other side of every trade and sell the mulligan at a markup over its fair cost. Premiums come in up front, refunds go out when traders
-        mulligan. Withdrawals stay open while utilization is under the cap.
-        {isLiveMode ? null : " In paper mode this is a local pool seeded from the devnet config; only your paper trades move it."}
-      </PageHeader>
-      <PoolStats pool={pool} />
-      <PoolParameters />
-      <div className="flex flex-col gap-3 p-4 lg:p-6">
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <UtilizationMeter pool={pool} />
-        <Card>
-          <CardHeader>
-            <CardTitle>Your liquidity</CardTitle>
-          </CardHeader>
-          <dl className="grid grid-cols-2 gap-4 px-4 pb-4">
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-[12px] text-muted">Position value</dt>
-              <dd className="num text-[20px] font-medium tracking-[-0.02em]">{wallet ? (myValue !== null ? formatUsd(myValue) : <Skeleton className="h-6 w-24" />) : "–"}</dd>
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <dt className="text-[12px] text-muted">Share of pool</dt>
-              <dd className="num text-[20px] font-medium tracking-[-0.02em]">{wallet ? (shareBps !== null ? formatBps(Math.round(shareBps * 100) / 100) : <Skeleton className="h-6 w-16" />) : "–"}</dd>
-            </div>
-            <div className="col-span-2 flex flex-col gap-0.5 border-t border-border pt-3">
-              <dt className="text-[12px] text-muted">LP shares</dt>
-              <dd className="num text-[13px]">{lpBalance !== null ? formatShares(lpBalance) : "–"}</dd>
-            </div>
-          </dl>
-        </Card>
-      </div>
-      <div className="grid gap-3 md:grid-cols-2">
-        <LpCard
-          title="Deposit"
-          unit="USDC"
-          max={usdc}
-          maxLabel="Wallet"
-          cta="Deposit USDC"
-          pending={deposit.isPending}
-          submit={(amount, opts) => deposit.mutate(amount, opts)}
-          successMessage={(a) => `Deposited ${formatUsd(a)}`}
-          preview={(a) => (pool && a && supply > 0n ? <>You receive ≈ <span className="num text-text">{formatShares((a * supply) / BigInt(pool.totalAssets))}</span> LP shares</> : "Shares are priced at the pool's current value.")}
-          testId="lp-deposit"
-        />
-        <LpCard
-          title="Withdraw"
-          unit="Shares"
-          max={maxShares}
-          maxLabel="Withdrawable"
-          cta="Withdraw"
-          pending={withdraw.isPending}
-          submit={(amount, opts) => withdraw.mutate(amount, opts)}
-          successMessage={() => "Withdrawal sent"}
-          preview={(a) => (pool && a ? <>You receive ≈ <span className="num text-text">{formatUsd(sharesToUsdc(a, pool))}</span></> : "Limited by the utilization cap.")}
-          testId="lp-withdraw"
-          formatAmount={formatShares}
-        />
-      </div>
+    <div className="pool-dashboard">
+      <aside className="pool-rail" aria-label="Pool navigation">
+        <div className="pool-rail-title"><TokenIcon asset={ASSETS.USDC} size={30} /><strong>USDC pool</strong></div>
+        <nav aria-label="On this page">
+          <a href="#pool-overview"><Dashboard size={16} />Overview</a>
+          <a href="#pool-accounting"><Invoice size={16} />Pool accounting</a>
+          <a href="#pool-position"><Wallet size={16} />Your position</a>
+          <a href="#pool-rules" onClick={() => { if (rules.current) rules.current.open = true; }}><Shield size={16} />Pool rules</a>
+        </nav>
+        <TradingGuide className="pool-guide" />
+      </aside>
+      <div className="pool-content">
+        <header id="pool-overview" className="pool-heading">
+          <h1>Liquidity pool</h1>
+          <TradingGuide className="pool-mobile-guide" />
+          <p>{isLiveMode ? "This shared pool backs trades on Solana devnet. Liquidity providers earn fees and premiums, and cover trader payouts." : "This paper pool runs in your browser. Your simulated trades and deposits affect only this pool."}</p>
+        </header>
+        {isError && <p role="status" className="pool-error">Pool data is unavailable. <button onClick={() => void refetch()}>Retry</button></p>}
+        <div className="pool-grid">
+          <div className="pool-main">
+            <PoolStats pool={pool} />
+            <PoolAccounting pool={pool} />
+            <details ref={rules} id="pool-rules" className="pool-surface pool-rules">
+              <summary>Fees and pool rules <ChevronDown size={16} /></summary>
+              <PoolParameters />
+            </details>
+          </div>
+          <div className="pool-side">
+            <section id="pool-position" className="pool-surface pool-wallet">
+              <div className="pool-wallet-head">
+                <div><h2>Your liquidity</h2><strong>{wallet ? (myValue === null ? "—" : formatUsd(myValue)) : "Wallet disconnected"}</strong></div>
+                <span className="pool-token"><TokenIcon asset={ASSETS.USDC} size={48} /></span>
+              </div>
+              {wallet && <dl className="pool-personal">
+                <div><dt>LP shares</dt><dd>{lpBalance === null ? "—" : formatShares(lpBalance)}</dd></div>
+                <div><dt>Pool ownership</dt><dd>{shareBps === null ? "—" : formatBps(shareBps)}</dd></div>
+              </dl>}
+              <div role="group" aria-label="Liquidity action" className="pool-switch">
+                <button aria-pressed={mode === "deposit"} onClick={() => setMode("deposit")}>Deposit</button>
+                <button aria-pressed={mode === "withdraw"} onClick={() => setMode("withdraw")}>Withdraw</button>
+              </div>
+              {mode === "deposit" ? <LpCard key="deposit"
+                title="Deposit"
+                unit="USDC"
+                max={usdc}
+                maxLabel="Wallet"
+                cta="Deposit USDC"
+                pending={deposit.isPending}
+                submit={(amount, opts) => deposit.mutate(amount, opts)}
+                successMessage={(a) => `Deposited ${formatUsd(a)}`}
+                preview={(a) => (pool && a && supply > 0n && BigInt(pool.totalAssets) > 0n ? <>You receive ≈ <span className="num text-text">{formatShares((a * supply) / BigInt(pool.totalAssets))}</span> LP shares</> : "Shares are priced at the pool's current value.")}
+                testId="lp-deposit"
+              /> : <LpCard key="withdraw"
+                title="Withdraw"
+                unit="Shares"
+                max={maxShares}
+                maxLabel="Withdrawable"
+                cta="Withdraw"
+                pending={withdraw.isPending}
+                submit={(amount, opts) => withdraw.mutate(amount, opts)}
+                successMessage={() => "Withdrawal sent"}
+                preview={(a) => (pool && a ? <>You receive ≈ <span className="num text-text">{formatUsd(sharesToUsdc(a, pool))}</span></> : "Limited by the utilization cap.")}
+                testId="lp-withdraw"
+                formatAmount={formatShares}
+              />}
+            </section>
+            <UtilizationMeter pool={pool} />
+          </div>
+        </div>
       </div>
     </div>
   );

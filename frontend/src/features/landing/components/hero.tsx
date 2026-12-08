@@ -12,7 +12,10 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMarket } from "@/features/markets/hooks/use-markets";
-import { usePrice, usePriceHistory } from "@/features/price/hooks/use-price";
+import { useQuery } from "@tanstack/react-query";
+import type { FeedCandle } from "@/lib/market-data/types";
+import { queryKeys } from "@/lib/query-keys";
+import { usePrice } from "@/features/price/hooks/use-price";
 import {
   useLiveQuote,
   useMulliganPct,
@@ -58,10 +61,20 @@ const clock = (t: number) =>
  * exit at the lowest print of that candle and the next one. Everything shown comes from it.
  */
 export function useWorstWindow() {
-  const history = usePriceHistory(DEFAULT_MARKET, "5m");
-  return useMemo(() => {
-    const candles = history.data?.candles ?? [];
-    if (candles.length < 24) return null;
+  const history = useQuery({
+    queryKey: queryKeys.landingSolHistory(),
+    queryFn: async ({ signal }): Promise<FeedCandle[]> => {
+      const response = await fetch("/api/landing/sol-history", { signal: AbortSignal.any([signal, AbortSignal.timeout(10000)]) });
+      if (!response.ok) throw new Error("SOL price history unavailable");
+      return response.json();
+    },
+    staleTime: 60_000,
+    refetchInterval: 300_000,
+    retry: 1,
+  });
+  const window = useMemo(() => {
+    const candles = history.data;
+    if (!candles?.length) return null;
     let at = 0;
     let worst = 0;
     for (let i = 0; i < candles.length - 1; i++) {
@@ -138,7 +151,7 @@ export function useWorstWindow() {
           x1: ((at - from + 2) * step) / 2,
           entryTop: zy(entry),
           lowTop: zy(low),
-          end: candles[Math.min(candles.length - 1, at + 2)]!.time,
+          end: candles[at + 1]!.time + 300,
         };
       })(),
       lowPt: {
@@ -147,6 +160,7 @@ export function useWorstWindow() {
       },
     };
   }, [history.data]);
+  return { window, loading: history.isLoading, retry: history.refetch };
 }
 
 function Outcome({
@@ -166,7 +180,7 @@ function Outcome({
       <dd
         className={`num text-[30px] leading-none font-medium tracking-[-0.03em] ${tone ?? "text-text"}`}
       >
-        {value ?? "…"}
+        {value ?? "Unavailable"}
       </dd>
       <dd className="text-[12.5px] leading-snug text-faint">{note}</dd>
     </div>
@@ -181,7 +195,7 @@ function ZoomPanel({
   w,
   shown,
 }: {
-  w: NonNullable<ReturnType<typeof useWorstWindow>>;
+  w: NonNullable<ReturnType<typeof useWorstWindow>["window"]>;
   /** True once the day chart has finished drawing; the panel fades in after it. */
   shown: boolean;
 }) {
@@ -284,7 +298,7 @@ function useDraw(on: boolean, ms: number) {
  * at today's price. Hover it to read any point.
  */
 function WorstWindow() {
-  const w = useWorstWindow();
+  const { window: w, loading, retry } = useWorstWindow();
   const q = useLiveQuote({
     collateralUsd: COLLATERAL,
     leverageX10: LEVERAGE_X10,
@@ -332,9 +346,15 @@ function WorstWindow() {
       <p className="max-w-[460px] pb-5 text-left text-[15px] leading-[1.5] text-muted">
         <span className="text-text">The worst 10 minutes to be long SOL</span>
         {w
-          ? ` in the last day started at ${clock(w.time)}.`
+          ? ` in the last day started at ${clock(w.time)} on Coinbase SOL-USD.`
           : " in the last day."}
       </p>
+      {!w && !loading ? (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-4 border-y border-border py-8 text-left">
+          <p className="text-sm text-muted">The last day of SOL prices is temporarily unavailable.</p>
+          <button type="button" onClick={() => void retry()} className={buttonVariants({ variant: "outline", size: "sm" })}>Retry chart</button>
+        </div>
+      ) : (
       <div className="grid lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <div className="relative h-[260px] border-y border-border md:h-[340px]">
@@ -465,6 +485,7 @@ function WorstWindow() {
           <Skeleton className="h-[240px] rounded-none lg:h-[340px]" />
         )}
       </div>
+      )}
       <dl className="mt-6 grid gap-px border-y border-border bg-border md:grid-cols-3">
         <Outcome
           label="The trade"
@@ -473,10 +494,10 @@ function WorstWindow() {
         />
         <Outcome
           label="Without a mulligan"
-          value={loss !== null ? `−${usd(loss)}` : null}
-          tone="text-down"
+          value={loss !== null ? `−${usd(loss)}` : loading ? "Loading" : null}
+          tone={loss !== null && loss > 0 ? "text-down" : "text-muted"}
           note={
-            loss !== null && loss >= COLLATERAL
+            loss === null ? "Calculated from the entry price and the low during those 10 minutes." : loss >= COLLATERAL
               ? "Liquidated. The whole collateral is gone."
               : "Down at the low, and it is yours to keep."
           }
@@ -561,7 +582,7 @@ function HeroStats() {
   const ten = useMulliganPct(0);
   const hour = useMulliganPct(1);
   const cells: Array<[string, string, string]> = [
-    ["SOL-PERP", tick ? `$${tick.price.toFixed(2)}` : "…", "Coinbase, live"],
+    ["SOL-PERP", tick ? `$${tick.price.toFixed(2)}` : "…", isLiveMode ? "Pyth oracle, live" : "Coinbase, live"],
     [
       "10 minute mulligan",
       ten !== null ? `${ten.toFixed(2)}%` : "…",

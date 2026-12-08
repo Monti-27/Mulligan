@@ -8,7 +8,7 @@ import { PortalContainer } from "./portal-container";
 type SidebarProps = {
   label: string;
   preferenceKey: string;
-  children: (compact: boolean, expand: () => void) => ReactNode;
+  children: (compact: boolean, expand: () => void, closeDrawer?: () => void) => ReactNode;
 };
 
 function subscribePreference(notify: () => void) {
@@ -97,7 +97,7 @@ export function AnimatedSidebar({ label, preferenceKey, children }: SidebarProps
               <Dialog.Title>{label}</Dialog.Title>
               <Dialog.Close className="rail-close" aria-label="Close market sidebar"><X size={18} aria-hidden /></Dialog.Close>
             </div>
-            <div className="rail-scroll">{children(false, () => setMobileOpen(true))}</div>
+            <div className="rail-scroll">{children(false, () => setMobileOpen(true), () => setMobileOpen(false))}</div>
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>

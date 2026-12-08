@@ -142,8 +142,7 @@ export function LandingFooter() {
             </defs>
             <path d={LOGO.letters} transform={`translate(${LOGO.lettersX} 0)`} fill="url(#wm)" />
             <g clipPath="url(#wm-slab)" fill="none" stroke="url(#wm)">
-              <path d={LOGO.slabHatch} strokeWidth="5" />
-              <path d={LOGO.slabFirst} strokeWidth="6" />
+              <path d={LOGO.slabFirst} strokeWidth="4" />
             </g>
             <path d={LOGO.slabSecond} fill="url(#wm)" />
           </svg>

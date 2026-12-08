@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { lazyDataSource } from "./lazy-source";
 import { PaperDataSource } from "./paper/paper-source";
+import { deployment } from "./paper/deployment";
 import { memoryStorage } from "./paper/paper-state";
 import type { FeedCandle, FeedTick, ReferenceFeed } from "../market-data/types";
 
@@ -44,6 +45,6 @@ describe("render safety (cacheComponents prerender)", () => {
     expect(now).not.toHaveBeenCalled();
     expect(subscribe).not.toHaveBeenCalled();
     await ds.getPool();
-    expect(subscribe).toHaveBeenCalledTimes(1);
+    expect(subscribe).toHaveBeenCalledTimes(deployment.markets.length);
   });
 });

@@ -1,5 +1,6 @@
 /** Owner: A5. Every TanStack Query key in the app lives here. */
 export const queryKeys = {
+  landingSolHistory: () => ["landing", "SOL-USD", "5m"] as const,
   markets: () => ["markets"] as const,
   pool: () => ["pool"] as const,
   user: (wallet: string) => ["user", wallet] as const,

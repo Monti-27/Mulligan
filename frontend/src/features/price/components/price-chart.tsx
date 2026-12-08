@@ -79,6 +79,7 @@ export function PriceChart({ symbol }: { symbol: string }) {
   const closed = newest && tick && newest.time + stepS <= tick.publishTime ? candles : candles?.slice(0, -1);
   const last = closed?.at(-1);
   const meta = marketMeta(symbol);
+  const precision = meta?.priceDecimals ?? 2;
   const source = isLiveMode ? "Pyth oracle" : meta ? `Coinbase ${meta.referenceFeed.product}` : "Reference feed";
   const toggle = (active: boolean) =>
     cn("grid size-7 place-items-center rounded-chip text-muted transition-colors hover:text-text", active && "bg-white/[0.07] text-text");
@@ -120,22 +121,22 @@ export function PriceChart({ symbol }: { symbol: string }) {
         <div className="flex min-h-8 shrink-0 items-center gap-3 overflow-hidden whitespace-nowrap px-3 text-[12px] text-muted">
           <span className="font-semibold text-text">Last close · {resolution}</span>
           {last && (["open", "high", "low", "close"] as const).map((field) => (
-            <span key={field} className="num" title={field}>{field[0]?.toUpperCase()} <span className={last.close >= last.open ? "text-up" : "text-down"}>{last[field].toFixed(2)}</span></span>
+            <span key={field} className="num" title={field}>{field[0]?.toUpperCase()} <span className={last.close >= last.open ? "text-up" : "text-down"}>{last[field].toFixed(precision)}</span></span>
           ))}
         </div>
         <div className="relative min-h-0 flex-1">
           {history.data ? (
             <div className="absolute inset-0 animate-fade-in">
-              <ChartCanvas candles={history.data.candles} stepS={stepS} tick={tick} kind={kind} focus={focus} moment={latest ?? null} />
+              <ChartCanvas key={symbol} precision={precision} candles={history.data.candles} stepS={stepS} tick={tick} kind={kind} focus={focus} moment={latest ?? null} />
             </div>
           ) : history.isError ? (
             <div className="grid h-full place-items-center text-[13px] text-muted">Price history is unavailable right now. Retrying…</div>
           ) : (
-            <ChartSkeleton />
+            <div role="status" className="chart-loading">Loading {symbol} candles…</div>
           )}
         </div>
       </section>
-      <CandleHistory candles={closed} resolution={resolution} failed={history.isError} />
+      <CandleHistory precision={precision} candles={closed} resolution={resolution} failed={history.isError} />
     </>
   );
 }

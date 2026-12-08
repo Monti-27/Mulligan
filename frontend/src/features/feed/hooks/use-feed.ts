@@ -25,5 +25,5 @@ export function useFeed(limit = 30) {
 
 export function useLeaderboard() {
   const ds = useDataSource();
-  return useQuery({ queryKey: queryKeys.leaderboard(), queryFn: () => ds.getLeaderboard(), staleTime: 60_000 });
+  return useQuery({ queryKey: queryKeys.leaderboard(), queryFn: () => ds.getLeaderboard(), staleTime: 30_000, refetchInterval: ds.mode === "live" ? 30_000 : false });
 }

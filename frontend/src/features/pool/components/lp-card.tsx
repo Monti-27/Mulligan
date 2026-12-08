@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AmountInput } from "@/components/ui/amount-input";
 import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { toInputString } from "@/features/trade/components/ticket-math";
 import { formatUsd, parseUsdInput } from "@/lib/format";
@@ -33,7 +32,7 @@ export function LpCard({ title, unit, max, maxLabel, cta, pending, submit, succe
   const [value, setValue] = useState("");
   const amount = parseUsdInput(value);
   const error = value === "" ? null : amount === null ? "Enter a valid amount" : amount === 0n ? "Enter an amount" : max !== null && amount > max ? `Max ${formatAmount(max)}` : null;
-  const canSubmit = authenticated && amount !== null && amount > 0n && !error && !pending;
+  const canSubmit = authenticated && amount !== null && amount > 0n && max !== null && !error && !pending;
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,13 +48,13 @@ export function LpCard({ title, unit, max, maxLabel, cta, pending, submit, succe
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
+    <div className="pool-action">
+      <div className="pool-amount-label">
+        <span>Amount</span>
         <span className="text-[12px] text-muted">
           {maxLabel} <span className="num text-text">{max === null ? "–" : formatAmount(max)}</span>
         </span>
-      </CardHeader>
+      </div>
       <form onSubmit={onSubmit} className="flex flex-col gap-3 px-4 pb-4" noValidate data-testid={testId}>
         <label className="sr-only" htmlFor={`${testId}-amount`}>
           {title} amount
@@ -91,6 +90,6 @@ export function LpCard({ title, unit, max, maxLabel, cta, pending, submit, succe
           </Button>
         )}
       </form>
-    </Card>
+    </div>
   );
 }

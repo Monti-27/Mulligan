@@ -28,7 +28,7 @@ export function formatUsd(units: bigint | string, opts: { signed?: boolean; comp
   return fmt.format(value);
 }
 
-export function formatPrice(e8: bigint | string, decimals = 2): string {
+export function formatPrice(e8: bigint | string, decimals = BigInt(e8) > 0n && BigInt(e8) < 100_000_000n ? 5 : 2): string {
   return new Intl.NumberFormat("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(priceFromE8(e8));
 }
 

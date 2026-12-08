@@ -268,6 +268,8 @@
 
 /* Inside the app the UI is neutral: white is the action colour, green and red only mean up and
    down, and mint is kept for the one thing that is ours, the mulligan. */
+body:has(.devnet-announcement) { --announcement-height: 2.25rem; }
+
 body:has(.app-shell) {
   --color-accent: #f3f4f6;
   --color-on-accent: #07080a;

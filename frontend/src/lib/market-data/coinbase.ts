@@ -32,12 +32,13 @@ export class CoinbaseFeed implements ReferenceFeed {
     this.label = `Coinbase ${product}`;
   }
 
-  async candles(granularityS: number, limit = MAX_CANDLES): Promise<FeedCandle[]> {
+  async candles(granularityS: number, limit = MAX_CANDLES, signal?: AbortSignal): Promise<FeedCandle[]> {
     if (!GRANULARITIES.includes(granularityS as (typeof GRANULARITIES)[number])) {
       throw new Error(`Coinbase has no ${granularityS}s candles`);
     }
     const res = await fetch(`${REST}/products/${encodeURIComponent(this.product)}/candles?granularity=${granularityS}`, {
       headers: { Accept: "application/json" },
+      signal,
     });
     if (!res.ok) throw new Error(`Coinbase candles ${res.status}`);
     const rows = CandlesResponse.parse(await res.json());

@@ -7,12 +7,14 @@
 export interface AssetMeta {
   symbol: string;
   name: string;
-  /** Official logo, served from /public (sourced from the Solana token list). */
   icon: string;
 }
 
 export const ASSETS = {
   SOL: { symbol: "SOL", name: "Solana", icon: "/tokens/sol.png" },
+  BTC: { symbol: "BTC", name: "Bitcoin", icon: "https://coin-images.coingecko.com/coins/images/1/small/bitcoin.png" },
+  ETH: { symbol: "ETH", name: "Ethereum", icon: "https://coin-images.coingecko.com/coins/images/279/small/ethereum.png" },
+  DOGE: { symbol: "DOGE", name: "Dogecoin", icon: "https://coin-images.coingecko.com/coins/images/5/small/dogecoin.png" },
   USDC: { symbol: "USDC", name: "USD Coin", icon: "/tokens/usdc.png" },
 } as const satisfies Record<string, AssetMeta>;
 
@@ -27,16 +29,18 @@ export interface MarketMeta {
   referenceFeed: { venue: "coinbase"; product: string };
 }
 
-export const MARKETS: Record<string, MarketMeta> = {
-  SOL: {
-    symbol: "SOL",
-    ticker: "SOL-PERP",
-    base: ASSETS.SOL,
+const perpetuals = [ASSETS.SOL, ASSETS.BTC, ASSETS.ETH, ASSETS.DOGE];
+
+export const MARKETS: Record<string, MarketMeta> = Object.fromEntries(
+  perpetuals.map((base) => [base.symbol, {
+    symbol: base.symbol,
+    ticker: `${base.symbol}-PERP`,
+    base,
     quote: ASSETS.USDC,
-    priceDecimals: 2,
-    referenceFeed: { venue: "coinbase", product: "SOL-USD" },
-  },
-};
+    priceDecimals: base.symbol === "DOGE" ? 5 : 2,
+    referenceFeed: { venue: "coinbase", product: `${base.symbol}-USD` },
+  }]),
+);
 
 export function marketMeta(symbol: string): MarketMeta | undefined {
   return MARKETS[symbol.toUpperCase()];

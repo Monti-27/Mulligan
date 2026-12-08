@@ -67,7 +67,7 @@ export function LeaderboardScreen() {
   const { data, isPending, isError, error } = useLeaderboard();
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col border-border lg:border-x">
-      <PageHeader title="Leaderboard">Traders ranked by the losses they took back. Read from on-chain mulligan events.</PageHeader>
+      <PageHeader title="Leaderboard">The top 50 wallets that have used a mulligan, ranked by total refunds. The live table updates every 30 seconds.</PageHeader>
       <YourStats />
       <LeaderboardHead />
       {isPending ? (

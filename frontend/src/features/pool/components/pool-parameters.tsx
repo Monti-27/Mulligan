@@ -8,18 +8,24 @@ import { formatBps } from "@/lib/format";
 export function PoolParameters() {
   const { data } = useMarkets();
   const config = data?.config;
-  const market = data?.markets[0];
+  function limitRange(field: "maxOiBps" | "maxProfitBps") {
+    if (!data?.markets.length) return null;
+    const limits = data.markets.map(market => market[field]);
+    const min = Math.min(...limits);
+    const max = Math.max(...limits);
+    return min === max ? formatBps(min) : `${formatBps(min)}–${formatBps(max)}`;
+  }
   const items: Array<[string, string | null, string]> = [
     ["Mulligan markup", config ? `${(config.mulliganMarkupBps / 10_000).toFixed(2)}x` : null, "over the fair price of the refund"],
     ["Protocol share", config ? formatBps(config.protocolShareBps) : null, "of fees and premiums"],
     ["Trading fee", config ? `${formatBps(config.openFeeBps)} + ${formatBps(config.closeFeeBps)}` : null, "open + close, of size"],
-    ["Max open interest", market ? formatBps(market.maxOiBps) : null, "of pool assets, per side"],
-    ["Max profit", market ? formatBps(market.maxProfitBps) : null, "of size per position"],
+    ["Max open interest", limitRange("maxOiBps"), "of pool assets per side, by market"],
+    ["Max profit", limitRange("maxProfitBps"), "of size per position"],
   ];
   return (
-    <div className="grid grid-cols-2 gap-px border-b border-border bg-border md:grid-cols-5">
+    <div className="pool-rule-list">
       {items.map(([label, value, hint]) => (
-        <div key={label} className="flex flex-col gap-1.5 bg-bg px-4 py-4 lg:px-6">
+        <div key={label} className="pool-rule">
           <span className="text-[12px] text-muted">{label}</span>
           {value === null ? <Skeleton className="h-5 w-14" /> : <span className="num text-[15px] leading-5">{value}</span>}
           <span className="text-[11.5px] text-faint">{hint}</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { PriceTick } from "@mulligan/schemas";
 import { useDataSource } from "@/lib/data/data-source-context";
 import type { Resolution } from "@/lib/data/source";
@@ -23,22 +23,23 @@ export function usePrice(symbol: string): LivePrice {
     tick: qc.getQueryData<PriceTick>(queryKeys.price(symbol)) ?? null,
     direction: "flat",
   }));
-  const last = useRef<number | null>(state.tick?.price ?? null);
 
   useEffect(() => {
+    let previous = qc.getQueryData<PriceTick>(queryKeys.price(symbol))?.price;
     return ds.subscribe([`price:${symbol}`], (event) => {
-      if (event.type !== "price") return;
-      const prev = last.current;
-      last.current = event.data.price;
+      if (event.type !== "price" || event.data.symbol !== symbol) return;
+      const prev = previous;
+      previous = event.data.price;
       qc.setQueryData(queryKeys.price(symbol), event.data);
       setState({
         tick: event.data,
-        direction: prev === null || prev === event.data.price ? "flat" : event.data.price > prev ? "up" : "down",
+        direction: prev === undefined || prev === event.data.price ? "flat" : event.data.price > prev ? "up" : "down",
       });
     });
   }, [ds, qc, symbol]);
 
-  return state;
+  if (state.tick?.symbol === symbol) return state;
+  return { tick: qc.getQueryData<PriceTick>(queryKeys.price(symbol)) ?? null, direction: "flat" };
 }
 
 export function usePriceHistory(symbol: string, resolution: Resolution, refetchInterval?: number) {

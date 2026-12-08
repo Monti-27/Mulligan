@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { DevnetAnnouncement } from "@/components/shell/devnet-announcement";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProviders } from "@/providers/app-providers";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}>
       <body className="min-h-full">
+        {process.env.NEXT_PUBLIC_DATA_MODE === "live" && <DevnetAnnouncement />}
         <AppProviders>
           <TooltipProvider delayDuration={200}>
             {children}

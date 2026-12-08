@@ -76,7 +76,7 @@ function WindowBar() {
  * is live or measured.
  */
 export function Workflow() {
-  const w = useWorstWindow();
+  const { window: w, loading } = useWorstWindow();
   const { data } = useMarket(DEFAULT_MARKET);
   const ten = useLiveQuote({ collateralUsd: COLLATERAL, leverageX10: LEVERAGE_X10, windowIndex: 0 });
   const hour = useLiveQuote({ collateralUsd: COLLATERAL, leverageX10: LEVERAGE_X10, windowIndex: 1 });
@@ -122,9 +122,9 @@ export function Workflow() {
           delay={240}
           extra={<WindowBar />}
           lines={[
-            ["Entry", w ? usd(w.entry) : null],
-            ["Low inside the window", w ? usd(w.low) : null],
-            ["Position", loss !== null ? `−${usd(loss)}` : null, "down"],
+            ["Entry", w ? usd(w.entry) : loading ? null : "Unavailable"],
+            ["Low inside the window", w ? usd(w.low) : loading ? null : "Unavailable"],
+            ["Position", loss !== null ? `−${usd(loss)}` : loading ? null : "Unavailable", "down"],
           ]}
         >
           The clock starts at the fill. Close whenever you like, or keep the trade if it is winning.
@@ -134,7 +134,7 @@ export function Workflow() {
           title="Take it back"
           delay={360}
           lines={[
-            ["Loss refunded by the pool", loss !== null ? `+${usd(loss)}` : null, "back"],
+            ["Loss refunded by the pool", loss !== null ? `+${usd(loss)}` : loading ? null : "Unavailable", "back"],
             ["Mulligan, paid at open", p10 !== null ? `−${usd(p10)}` : null],
             ["Trading fees", fees !== null ? `−${usd(fees)}` : null],
             ["You end at", p10 !== null && fees !== null ? `−${usd(p10 + fees)}` : null],
