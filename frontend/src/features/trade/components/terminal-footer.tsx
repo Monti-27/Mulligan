@@ -35,7 +35,7 @@ export function TerminalFooter({ status }: { status: "pending" | "error" | "succ
           onClick={() => window.dispatchEvent(new Event("mulligan:open-market-search"))}>
           <Search size={13} aria-hidden /> Markets <kbd>/</kbd>
         </button>
-        <TradingGuide />
+        <TradingGuide nudge />
         <Link href="/pricing">Pricing</Link>
         <Link href="/faq">FAQ</Link>
       </nav>

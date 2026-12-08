@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ComponentType } from "react";
 import { BookOpen, X } from "@/components/ui/icons";
 import { TokenIcon } from "@/components/ui/token-icon";
 import { ASSETS } from "@/lib/markets/registry";
+import { GuideNudge } from "./guide-nudge";
 import { DirectionScene, LeverageScene, LiquidationScene, MulliganScene, PriceScene } from "./guide-scenes";
 import "./trading-guide.css";
 
@@ -141,11 +142,13 @@ function Player({ onFinish }: { onFinish: () => void }) {
 }
 
 /** "Trading guide": a short animated walkthrough of how a Mulligan trade works. */
-export function TradingGuide({ className }: { className?: string }) {
+export function TradingGuide({ className, nudge = false }: { className?: string; /** Point first-time visitors at this button. */ nudge?: boolean }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className={className}>
+      {nudge && !open ? <GuideNudge anchor={trigger} onOpen={() => setOpen(true)} /> : null}
+      <Dialog.Trigger ref={trigger} className={className}>
         <BookOpen size={14} aria-hidden />
         Trading guide
       </Dialog.Trigger>
