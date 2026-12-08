@@ -13,3 +13,14 @@ test-ledger/
 .DS_Store
 NOTES/*.local.md
 .pnpm.lock
+
+# local working notes and agent tooling
+/NOTES/
+/tools/
+AGENTS.md
+CLAUDE.md
+/backend/README.md
+/frontend/README.md
+/program/security.json
+/_to_delete/
+*.tgz
