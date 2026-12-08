@@ -4,12 +4,10 @@ import { ChartCandlestick, ChartLine, Maximize, Minimize } from "@/components/ui
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/components/ui/cn";
-import { LiveDot } from "@/components/ui/pill";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePositionUi } from "@/features/positions/components/position-ui-store";
 import { usePrice, usePriceHistory } from "@/features/price/hooks/use-price";
 import type { Resolution } from "@/lib/data/source";
-import { isLiveMode } from "@/lib/env";
 import { marketMeta } from "@/lib/markets/registry";
 import type { ChartKind } from "./chart-canvas";
 import { CandleHistory } from "./candle-history";
@@ -80,7 +78,6 @@ export function PriceChart({ symbol }: { symbol: string }) {
   const last = closed?.at(-1);
   const meta = marketMeta(symbol);
   const precision = meta?.priceDecimals ?? 2;
-  const source = isLiveMode ? "Pyth oracle" : meta ? `Coinbase ${meta.referenceFeed.product}` : "Reference feed";
   const toggle = (active: boolean) =>
     cn("grid size-7 place-items-center rounded-chip text-muted transition-colors hover:text-text", active && "bg-white/[0.07] text-text");
 
@@ -102,10 +99,7 @@ export function PriceChart({ symbol }: { symbol: string }) {
               </button>
             ))}
           </div>
-          <span className="mr-2 ml-auto flex items-center gap-2 text-[11.5px] text-faint max-sm:hidden">
-            <LiveDot /> {source}
-          </span>
-          <div role="group" aria-label="Chart type" className="ml-auto flex items-center gap-0.5 sm:ml-0">
+          <div role="group" aria-label="Chart type" className="ml-auto flex items-center gap-0.5">
             <button type="button" aria-pressed={kind === "area"} aria-label="Line chart" onClick={() => setKind("area")} className={toggle(kind === "area")}>
               <ChartLine aria-hidden className="size-4" />
             </button>

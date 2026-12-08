@@ -15,10 +15,11 @@ function subscribeOnline(listener: () => void) {
 function MarketConnection({ status }: { status: "pending" | "error" | "success" }) {
   const online = useSyncExternalStore(subscribeOnline, () => onlineManager.isOnline(), () => true);
   const label = !online ? "Offline" : status === "success" ? "Online" : status === "error" ? "Unavailable" : "Connecting";
+  // Nothing to say while the market API is reachable; only problems are worth the space.
+  if (label === "Online") return null;
   return (
-    <span className="terminal-connection" data-state={label}>
-      <i role="img" aria-label={label === "Online" ? "Market API connected" : undefined} aria-hidden={label !== "Online"} />
-      {label !== "Online" && label}
+    <span className="terminal-connection" role="status">
+      {label}
     </span>
   );
 }
