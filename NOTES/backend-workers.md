@@ -97,3 +97,5 @@ KEEPER_SIGMA_MS, KEEPER_SWEEP_MS, SIGMA_WINDOW_MINUTES (plus A2's SOLANA_CLIENT 
 7. Health (A2) could report the executor's SOL balance; it pays the worker fees.
 8. The engineering plan says the sweep "cancels stuck requests". It cannot (`cancel_request` needs the owner),
    so the UI must offer cancel after `cancel_after_s`.
+
+The public GET /pool/history route reads the last 24 hours of indexed pool snapshots. It returns the latest observation in each occupied 15-minute interval, in time order. Each observation contains the timestamp, pool assets, protection premiums and refunds. To verify the query and the multi-wallet ranking, run src/db/db.integration.spec.ts with Vitest against a disposable PostgreSQL database.

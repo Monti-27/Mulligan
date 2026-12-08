@@ -128,3 +128,39 @@ mobile-mulligan-receipt.
 Open `/trade/SOL` to use the matte-black terminal. The desktop market sidebar starts as an icon rail. Its toggle remembers the chosen width state, and the chart toolbar can expand the chart across the workspace. On mobile, Market details opens a side drawer.
 
 Browser checks covered keyboard and pointer toggles, canvas resizing, draft preservation, mobile focus restoration, desktop paper fills and protection receipts, and mobile short closes. The production build and frontend unit tests passed. Devnet execution was not exercised.
+
+## Landing page price history
+
+The hero and walkthrough use the same 24 hours of completed Coinbase SOL-USD candles from `/api/landing/sol-history`. Run the frontend and open `/` to see the chart, the ten-minute loss comparison and the outlined first l in the footer. Desktop and mobile browser checks passed on Railway. A local feed failure test also verified that retry restores the chart. The frontend typecheck and all 37 frontend tests passed.
+
+## Devnet market selection
+
+The perpetuals sidebar reads the deployed market list from the API. Each row opens the matching trade route. BTC, ETH and DOGE load their logos from CoinGecko’s image CDN. DOGE uses five decimal places on its chart.
+
+Desktop and mobile browser checks covered all four active routes and their logos. Devnet trades opened and closed on each new market using a separate test wallet. LINK and AVAX still need Pyth feed entitlements before activation.
+
+## Market search
+
+Open the chart ticker or press / on a trade page. The picker reads active perpetuals from the markets API and fetches CoinGecko spot data through /api/market-directory. The crypto and xStocks filters open reference pages. For perpetuals, price and open interest come from Mulligan and both 24-hour columns describe the spot market.
+
+Frontend typechecking and all 37 tests passed. Browser checks covered desktop and mobile search, keyboard selection, sorting, page shortcuts, and a tokenized stock result. A simulated catalog outage preserved trading navigation.
+
+## Switching markets
+
+The trade layout owns the workspace across symbol routes. Market changes keep the chart interval, chart style, positions tab, and sidebar mounted. The order form starts a fresh draft for the selected market. Chart history and streamed ticks are scoped to that market.
+
+Click the ticker to open search over the chart. The search field, filters, results, and footer appear together inside the chart's existing bounds. The list scrolls within the panel. The ticker and input share a border. Escape closes search and restores keyboard focus.
+
+Run the frontend typecheck and Vitest suite from the frontend directory. Browser checks covered all four chart edges before and after a viewport resize, the adjoining header controls, and keyboard dismissal on desktop and mobile.
+
+The live site shows a dismissible Solana devnet announcement above navigation. Dismissal persists across pages and reloads in the same browser. The trade screen no longer mounts the public activity ticker or repeats the network name in the header and footer. Browser checks covered first visits and dismissal at desktop and mobile widths.
+
+The trade footer is fixed to the viewport. A small dot indicates an active market API connection. The bar includes the project's X, market search, guide, pricing, and FAQ links. On phones it fits between the order buttons and main navigation. Browser checks at 1512px, 390px, and 320px covered positioning, links, offline status, and opening market search.
+
+The pool dashboard separates shared devnet accounting from the connected wallet's LP position. Deposit and Withdraw share one amount form. The three overview cards draw their trends from the public pool history endpoint when there are at least two recorded intervals. The live leaderboard refreshes every 30 seconds and explains which wallets qualify. Run the frontend typecheck and Vitest suite from the frontend directory. The paper-mode deposit and full withdrawal were verified in a fresh browser session.
+
+Trading guide on Trade and Pool opens a five-chapter practice trade. Its side, leverage, protection window, and exercise result exist only while the dialog is open. Run the frontend typecheck and Vitest suite. Browser checks cover protected and unprotected outcomes, keyboard focus after dismissal, and both desktop and phone entry points.
+
+The guide now uses a single edge-to-edge grid with an animated opening price trace. Keyboard focus starts on the dialog and returns to its trigger on dismissal. Desktop and mobile checks covered all chapters, reduced motion, both closing outcomes and both guide entry points.
+
+The guide fills each chapter segment as it plays and closes after the fifth. The opening chapter runs for eight seconds and later chapters for twelve. Pause and Resume preserve progress. Background tabs suspend playback, and changing a practice control restarts the current chapter timer.
