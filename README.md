@@ -155,3 +155,33 @@ To exercise the compiled program in LiteSVM, run these commands from `program/` 
 cargo-build-sbf --arch v3 --tools-version v1.57 --manifest-path programs/mulligan/Cargo.toml --features devnet -- --locked
 MULLIGAN_REQUIRE_SO=1 cargo test --locked --features devnet --test svm
 ```
+
+## Verified on devnet
+
+Every number in this section comes from confirmed devnet transactions. Open any link and compare the token balance changes and program logs with the table.
+
+**One trade, start to finish.** On 8 December 2026 the wallet [`52aJZ9Cm…Z6Ej1Gq`](https://explorer.solana.com/address/52aJZ9CmjMzsTdECEYZyqUWXCVBB8LtgLa37sZ6Ej1Gq?cluster=devnet) opened a $9,600 SOL long with $800 of collateral and a 10-minute mulligan. Eighty seconds after the fill, with the price slightly lower, it exercised the mulligan and the pool refunded the loss.
+
+| Step | Time (UTC) | Instruction | Signed by | What happened on chain | Transaction |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 13:50:04 | `request_open` | Trader, relayer pays the fee | $832.47 moves from the trader to the vault as escrow: $800.00 collateral, $5.76 open fee and room for the highest premium the quote could reach. | [`3Xopw6wc…dDd3WTKc`](https://explorer.solana.com/tx/3Xopw6wc9p3erYqbSKNmhduFqfZGb9JHLTs7KknPN6AUbMotjiCqwhCuGZ9xA6gaaKaV4b6tcHjzvh9dhDd3WTKc?cluster=devnet) |
+| 2 | 13:50:09 | `execute_open` | Executor | A Pyth price published after the request is posted and verified. The position fills at $59.9795, the premium is set at $21.37 and the unused $5.34 of escrow returns to the trader. The 10-minute window starts. | [`4bM8ByWn…BMFFWGdes`](https://explorer.solana.com/tx/4bM8ByWnco9NU8mV52bEZ9ZkQRatDJDsbNkiSeXFo39K23TW7DUurPg79jT265ajvtFQWzaCbWVqaebBMFFWGdes?cluster=devnet) |
+| 3 | 13:51:29 | `request_mulligan` | Trader, relayer pays the fee | The trader asks to take the trade back. No funds move yet. | [`EuxZ1W5H…5QLvpwd4`](https://explorer.solana.com/tx/EuxZ1W5HUV5twnPYGp1rGw5bahwTTSYrgQLWY2mUbygNsrdeNU1jmvCD3aen9BRBS8Ygp4GmfLaYQpC5QLvpwd4?cluster=devnet) |
+| 4 | 13:51:31 | `execute_mulligan` | Executor | A fresh Pyth price settles the trade at $59.9578. The loss is $3.479999 and the pool refunds $3.479999. The vault pays the trader $794.24. | [`5grhwhz2…kcVqt82M`](https://explorer.solana.com/tx/5grhwhz23sL9ooymPJpLL2FjRtitFxQu7ZaAkTW1NEJPveUEJh5EdtEY5maVLZ92YcUrjP2mb1CAGJwrkcVqt82M?cluster=devnet) |
+| 5 | 13:52:11 | `close_settled` | Executor | The settled position account is closed and its rent returns to the relayer. | [`FYQjTiT5…SMzJUvrL`](https://explorer.solana.com/tx/FYQjTiT5FKTi4jW7ggQBVStWJ7DbHg1UfxDu2zyXdAW5e4NHVXoK2aVwTowbXgwMYG7N1FazHjH9NtDSMzJUvrL?cluster=devnet) |
+
+**The arithmetic.** The payout follows the settlement rule in [SPEC.md](SPEC.md): collateral plus P&L plus refund, less the close fee.
+
+| | USDC |
+| --- | ---: |
+| Collateral | 800.000000 |
+| Trading loss at the exit price | −3.479999 |
+| Refund from the pool | +3.479999 |
+| Close fee, 0.06% of $9,600 | −5.760000 |
+| **Paid to the trader in step 4** | **794.240000** |
+
+Across the three transfers the trader's balance changed by −$832.47 + $5.34 + $794.24 = **−$32.89**. That is the $21.37 premium plus $11.52 of open and close fees, and nothing else: the trading loss is gone. This was a small loss on a large position, so the premium cost more than the refund returned. Protection pays for itself when the loss inside the window is larger than the premium.
+
+**Check it yourself.** In the Explorer, the token balance changes of steps 1, 2 and 4 show the three transfers. The program logs of steps 2 and 4 carry the `PositionOpened` and `PositionMulliganed` events with the entry price, premium, exit price, P&L, refund and payout. Steps 2 and 4 also show the Pyth receiver verifying the price update in the same transaction.
+
+**Everything else that has settled.** The public activity feed returns the transaction signature of every open, close, mulligan and liquidation the indexer has recorded, and the pool endpoint returns the running totals read from the pool account. When this section was written the pool had collected $31.08 in premiums and $18.53 in fees and had paid $3.68 in refunds. [Activity feed](https://api-production-d127478d.up.railway.app/feed?limit=100) · [Pool totals](https://api-production-d127478d.up.railway.app/pool) · [Leaderboard](https://mulligan.up.railway.app/leaderboard)
